@@ -4,7 +4,7 @@
 <meta charset="utf-8">
 <meta name="viewport" content="width=device-width,initial-scale=1">
 <title>부탁해 테루테루보즈</title>
-<meta name="description" content="친구 창문에 테루테루보즈를 달아주세요. 눈비 오는 날 단 인형은 맑은 날, 맑은 날 단 인형은 눈비 오는 날 열어볼 수 있어요.">
+<meta name="description" content="친구 창문에 테루테루보즈를 달아주세요. 비나 눈 오는 날 단 인형은 맑은 날, 맑은 날 단 인형은 비나 눈 오는 날 열어볼 수 있어요.">
 <meta property="og:title" content="부탁해 테루테루보즈">
 <meta property="og:description" content="비 오는 날 달아주면, 날이 개야 열어볼 수 있는 메시지. 친구 창문에 테루테루보즈를 달아 보세요.">
 <meta property="og:type" content="website">
@@ -284,7 +284,7 @@ body[data-w=dry]:not([data-night]) .cloud{opacity:1}
   <p class="rule">링크가 두 개예요. 쓰임이 달라요.</p>
   <div class="keybox">
     <b>친구들에게 보낼 링크</b>
-    <p>이 링크로 들어온 친구들이 인형을 달아줘요. 메시지는 볼 수 없어요.</p>
+    <p>이 링크로 들어온 친구들이 테루테루보즈를 달아줘요. 메시지는 볼 수 없어요.</p>
     <div class="linkbox" id="kShare"></div>
     <div class="row" style="margin-top:8px"><button type="button" class="ghost" id="kShareCopy">복사</button><button type="button" class="btn" id="kShareSend">보내기</button></div>
   </div>
@@ -298,7 +298,7 @@ body[data-w=dry]:not([data-night]) .cloud{opacity:1}
 </div></dialog>
 
 <dialog id="dMake"><form class="dlg" id="fMake" method="dialog">
-  <h2 id="mTitle">인형 달아주기</h2>
+  <h2 id="mTitle">테루테루보즈 달아주기</h2>
   <p class="rule">펜으로 그리거나 스티커를 붙여서 꾸며 보세요. 스티커는 고른 뒤 인형을 톡 누르면 붙어요.</p>
   <div class="studio">
     <div class="pad"><span id="mPrev"></span><canvas id="pad" width="400" height="480" aria-label="인형에 그림 그리기"></canvas></div>
@@ -325,7 +325,7 @@ body[data-w=dry]:not([data-night]) .cloud{opacity:1}
 </form></dialog>
 
 <dialog id="dLink"><div class="dlg">
-  <h2>인형 링크가 생겼어요</h2>
+  <h2>테루테루보즈 링크가 생겼어요</h2>
   <p class="rule">이 링크를 받은 사람이 열면, 그 사람 창문에 인형이 걸려요. 비나 눈 오는 날 걸리면 맑은 날, 맑은 날 걸리면 비나 눈 오는 날 열려요.</p>
   <div class="big-doll" id="lDoll"></div>
   <div class="linkbox" id="lUrl"></div>
@@ -507,7 +507,7 @@ const isOpen=d=>openSet.has(d.id);
 function setActs(){
   const a=$('#acts'),c=$('#chips');
   if(win&&wid&&!ownerKey){
-    a.innerHTML=`<button class="btn" id="aHang">이 창문에 인형 달기</button>`;
+    a.innerHTML=`<button class="btn" id="aHang">테루테루보즈 달아주기</button>`;
     c.innerHTML=`<button class="chip" id="aMine">내 창문 가기</button><button class="chip" id="aGift">테루테루보즈 보내기</button><button class="chip q" id="aHelp" aria-label="도움말">?</button>`;
   }else{
     a.innerHTML=`<button class="btn" id="aGift">테루테루보즈 보내기</button>`;
@@ -526,7 +526,7 @@ function render(){
     $('#count').textContent=dolls.length?`달린 인형 ${dolls.length} · 열린 인형 ${open}`:'';
   }
   const box=$('#dolls'),ds=win?dolls:demoDolls;
-  if(win&&!ds.length){box.innerHTML=`<p class="empty">${ownerKey?'아직 달린 인형이 없어요<br>친구에게 링크를 보내 보세요':`아직 달린 인형이 없어요<br>첫 인형을 달아 주세요`}</p>`}
+  if(win&&!ds.length){box.innerHTML=`<p class="empty">${ownerKey?'아직 달린 인형이 없어요<br>친구에게 링크를 보내 보세요':`아직 달린 인형이 없어요<br>첫 테루테루보즈를 달아 주세요`}</p>`}
   else{
     const W=box.clientWidth||320,cols=Math.max(3,Math.floor(W/128)),cw=W/cols,DS=Math.round(Math.min(150,cw*1.14));let maxB=0;box.style.setProperty('--ds',DS+'px');
     box.innerHTML='<div class="inner">'+ds.map((d,i)=>{
@@ -657,7 +657,7 @@ async function copy(t,ok,btn,box){
   if(!done&&box){const r=document.createRange();r.selectNodeContents(box);const sel=getSelection();sel.removeAllRanges();sel.addRange(r)}
   toast(done?ok:'이 브라우저에서는 자동 복사가 막혀 있어요. 위 링크를 길게 눌러 복사해 주세요');
 }
-async function share(){/* share window link */const u=shareURL();if(navigator.share){try{await navigator.share({title:'부탁해 테루테루보즈',text:'부탁해 테루테루보즈 · 내 창문에 인형을 달아주세요. 날씨가 바뀌어야 열어볼 수 있어요.',url:u});return}catch(e){if(e&&e.name==='AbortError')return}}showKeys()}
+async function share(){/* share window link */const u=shareURL();if(navigator.share){try{await navigator.share({title:'부탁해 테루테루보즈',text:'부탁해 테루테루보즈 · 내 창문에 테루테루보즈를 달아주세요. 날씨가 바뀌어야 열어볼 수 있어요.',url:u});return}catch(e){if(e&&e.name==='AbortError')return}}showKeys()}
 
 /* ---- maker ---- */
 const pad=$('#pad'),ctx=pad.getContext('2d');
@@ -675,7 +675,7 @@ function openMake(mode,to){
   strokes=[];redraw();pen.e=false;pen.k='';drawColors();drawPreview();
   const gift=mode==='gift';
   $('#mToWrap').hidden=!gift;$('#mTo').value=to||'';
-  $('#mTitle').textContent=gift?'테루테루보즈 보내기':'이 창문에 인형 달아주기';
+  $('#mTitle').textContent=gift?'테루테루보즈 보내기':'테루테루보즈 달아주기';
   $('#mPrivacy').textContent=gift?'날씨가 바뀌어야 열려요':'창문 주인만 볼 수 있어요';
   $('#mOk').textContent=gift?'링크 만들기':'창문에 달기';
   $('#mRule').textContent=gift?'링크를 받은 사람이 열면, 그 사람 창문에 그날 날씨에 맞춰 걸려요.':(wx?(wx.wet?`지금 ${win.town}은 비나 눈이 오는 날이라, 맑은 날 열려요.`:`지금 ${win.town}은 맑은 날이라 거꾸로 달리고, 비나 눈이 오는 날 열려요.`):'');
