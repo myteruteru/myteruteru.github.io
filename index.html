@@ -34,7 +34,7 @@ header h1{margin:2px 0 0;font-size:clamp(44px,12vw,56px);line-height:1}
 .ghost{min-height:52px;padding:0 18px;border-radius:999px;border:1.5px solid var(--ink);background:var(--card);font-size:15px;color:var(--ink)}
 
 .stage{max-width:520px;margin:0 auto;padding:0 18px}
-.win{position:relative;height:min(560px,72vh);min-height:440px;border:16px solid var(--wood);border-radius:12px;overflow:hidden;box-shadow:0 22px 44px #6e46282e;transition:background .8s}
+.win{position:relative;height:520px;height:min(560px,70svh);min-height:440px;border:16px solid var(--wood);border-radius:12px;overflow:hidden;box-shadow:0 22px 44px #6e46282e;transition:background .8s}
 body[data-w=wet] .win{background:linear-gradient(180deg,#a8cdf2 0%,#cfe2f6 55%,#eef5fb 100%)}
 body[data-w=dry] .win{background:linear-gradient(180deg,#78c2ff 0%,#bfe3ff 55%,#fff1d4 100%)}
 body[data-w=dry][data-night] .win,body[data-w=wet][data-night] .win{background:linear-gradient(180deg,#26345e 0%,#3e4c7c 60%,#6a6a92 100%)}
@@ -69,8 +69,8 @@ body[data-w=dry] .frost{opacity:.45}
 @keyframes dropin{from{transform:translateY(-140px)}}
 .empty{margin:70px auto 0;max-width:250px;text-align:center;font-family:"Cute Font",sans-serif;font-size:28px;line-height:1.15;color:#4a5f85}
 body[data-night] .empty{color:#e6ecff}
-.sill{position:relative;height:18px;margin:-4px -10px 0;border-radius:6px;background:#c08a5f;box-shadow:0 10px 18px #6e46283a}
-.orn{position:absolute;bottom:14px;border-radius:50%;box-shadow:inset -4px -4px 0 #0000001f}
+.sill{position:relative;z-index:7;height:18px;margin:-4px -10px 0;border-radius:6px;background:#c08a5f;box-shadow:0 10px 18px #6e46283a}
+.orn{position:absolute;bottom:16px;border-radius:50%;box-shadow:inset -4px -4px 0 #0000001f}
 
 .info{max-width:520px;margin:0 auto;padding:30px 18px 50px;display:grid;gap:14px}
 .card{background:var(--card);border:1px solid var(--line);border-radius:20px;padding:18px 20px}
@@ -207,7 +207,8 @@ dialog::backdrop{background:#2a1a1066;backdrop-filter:blur(4px);-webkit-backdrop
 <dialog id="dLoc"><div class="dlg">
   <h2>내 동네는 어디예요?</h2>
   <p class="rule">인형은 이 동네의 실제 날씨가 바뀌어야 열려요.</p>
-  <div class="row" style="margin-top:12px"><button type="button" class="ghost" id="geo">현재 위치 쓰기</button></div>
+  <div class="row" style="margin-top:12px"><button type="button" class="ghost" id="geo">지금 있는 곳 날씨로 하기</button></div>
+  <p class="rule" id="geoMsg">휴대폰 위치를 한 번 물어봐요. 위치는 날씨 확인에만 쓰고 어디에도 보내지 않아요.</p>
   <div class="cities" id="cities"></div>
   <div class="row"><button type="button" class="linkish" data-close>나중에</button></div>
 </div></dialog>
@@ -430,8 +431,20 @@ async function receive(){
 function openLoc(){$('#cities').innerHTML=CITIES.map(([n],i)=>`<button type="button" data-i="${i}">${n}</button>`).join('');$('#dLoc').showModal()}
 function setLoc(name,lat,lon){state.loc={name,lat:+lat.toFixed(3),lon:+lon.toFixed(3)};save();$('#dLoc').close();wx=null;render();fetchWx()}
 $('#cities').addEventListener('click',e=>{const b=e.target.closest('[data-i]');if(b){const c=CITIES[+b.dataset.i];setLoc(c[0],c[1],c[2])}});
-$('#geo').addEventListener('click',()=>{if(!navigator.geolocation){toast('이 브라우저는 위치를 쓸 수 없어요');return}
-  navigator.geolocation.getCurrentPosition(p=>setLoc('현재 위치',p.coords.latitude,p.coords.longitude),()=>toast('위치를 가져오지 못했어요. 도시를 골라 주세요'),{timeout:10000,maximumAge:600000})});
+$('#geo').addEventListener('click',()=>{
+  const msg=$('#geoMsg');
+  if(!navigator.geolocation||!window.isSecureContext){msg.textContent='이 브라우저에서는 위치를 쓸 수 없어요. 아래에서 도시를 골라 주세요.';return}
+  msg.textContent='위치를 찾는 중이에요…';$('#geo').disabled=true;
+  navigator.geolocation.getCurrentPosition(p=>{
+    $('#geo').disabled=false;
+    const {latitude:la,longitude:lo}=p.coords;
+    let best=CITIES[0],bd=1e9;for(const c of CITIES){const d=(c[1]-la)**2+(c[2]-lo)**2;if(d<bd){bd=d;best=c}}
+    setLoc(bd<0.5?best[0]+' 근처':'지금 있는 곳',la,lo);
+  },err=>{
+    $('#geo').disabled=false;
+    msg.textContent=err&&err.code===1?'위치 사용을 허용하지 않았어요. 아래에서 도시를 골라 주세요. (카카오톡·트위터 안에서 열면 위치가 막히는 경우가 많아요)':'위치를 가져오지 못했어요. 아래에서 도시를 골라 주세요.';
+  },{timeout:12000,maximumAge:600000});
+});
 
 /* ---- wiring ---- */
 $('#make').addEventListener('click',()=>openMake(''));
