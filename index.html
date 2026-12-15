@@ -56,11 +56,12 @@ body[data-w=dry] .frost{opacity:.45}
 .rod{position:absolute;left:0;right:0;top:55px;height:7px;background:var(--wood2);z-index:2;box-shadow:0 2px 4px #0002}
 .rod::before,.rod::after{content:"";position:absolute;top:-5px;width:12px;height:17px;border-radius:2px;background:var(--wood)}
 .rod::before{left:0}.rod::after{right:0}
-#dolls{position:absolute;z-index:3;left:6px;right:6px;top:59px;bottom:0;display:flex;flex-wrap:wrap;justify-content:space-around;align-content:flex-start;gap:0 4px;overflow-y:auto;scrollbar-width:none;padding-bottom:20px}
-.doll{display:flex;flex-direction:column;align-items:center;background:none;border:0;padding:0;transform-origin:50% 0;animation:sway 3.6s ease-in-out infinite alternate}
+#dolls{position:absolute;z-index:3;left:6px;right:6px;top:59px;bottom:0;overflow-y:auto;overflow-x:hidden;scrollbar-width:none}
+#dolls .inner{position:relative}
+.doll{position:absolute;top:0;width:76px;display:flex;flex-direction:column;align-items:center;background:none;border:0;padding:0;transform-origin:50% 0;animation:sway 3.6s ease-in-out infinite alternate}
 @keyframes sway{from{transform:rotate(-3deg)}to{transform:rotate(3deg)}}
 .doll .str{width:1.5px;background:#fff;box-shadow:0 0 2px #4a302066}
-.doll svg{width:76px;height:91px;display:block;overflow:visible;filter:drop-shadow(0 6px 6px #3a305a2e);transition:transform .2s}
+.doll svg{width:76px;height:91px;margin-top:-5px;display:block;overflow:visible;filter:drop-shadow(0 6px 6px #3a305a2e);transition:transform .2s}
 .doll:hover svg{transform:scale(1.06)}
 .doll .tag{margin-top:1px;font-size:13px;padding:1px 9px;border-radius:999px;background:#fffffff0;color:#4a3020;white-space:nowrap;max-width:92px;overflow:hidden;text-overflow:ellipsis;box-shadow:0 1px 3px #0002}
 .doll.open svg{filter:drop-shadow(0 0 12px #fff3c0) drop-shadow(0 6px 6px #3a305a2e)}
@@ -359,9 +360,16 @@ function render(){
   $('#nAll').textContent=ds.length;$('#nOpen').textContent=open.length;$('#nWait').textContent=ds.length-open.length;
   const box=$('#dolls');
   if(!ds.length)box.innerHTML=`<p class="empty">아직 받은 인형이 없어요<br>친구에게 먼저 보내 볼까요?</p>`;
-  else box.innerHTML=ds.map(d=>{
-    const o=isOpen(d),h=[...d.id].reduce((a,c)=>(a*31+c.charCodeAt(0))>>>0,0),isNew=!firstPaint&&!seen.has(d.id);
-    return `<button class="doll${o?' open':''}${isNew?' new':''}" data-id="${esc(d.id)}" style="animation-duration:${(3+h%15/10).toFixed(1)}s;animation-delay:-${h%30/10}s" aria-label="${esc(d.from)}의 인형, ${o?'열 수 있어요':'잠겨 있어요'}"><span class="str" style="height:${10+h%70}px"></span>${dollSVG({...d,dir:d.dir||'up'})}<span class="tag">${o?'열어보기':esc(d.from)}</span></button>`}).join('');
+  else{
+    const W=box.clientWidth||320,cols=Math.max(3,Math.floor(W/74)),cw=W/cols;let maxB=0;
+    box.innerHTML='<div class="inner">'+ds.map((d,i)=>{
+      const o=isOpen(d),h=[...d.id].reduce((a,c)=>(a*31+c.charCodeAt(0))>>>0,0),isNew=!firstPaint&&!seen.has(d.id);
+      const row=Math.floor(i/cols),col=i%cols,shift=row%2?cw/2:0;
+      const x=Math.min(W-78,Math.max(0,(col+.5)*cw+shift-38-(row%2&&col===cols-1?cw:0)));
+      const len=8+row*118+h%34;maxB=Math.max(maxB,len+110);
+      return `<button class="doll${o?' open':''}${isNew?' new':''}" data-id="${esc(d.id)}" style="left:${x.toFixed(0)}px;z-index:${100-row};animation-duration:${(3+h%15/10).toFixed(1)}s;animation-delay:-${h%30/10}s" aria-label="${esc(d.from)}의 인형, ${o?'열 수 있어요':'잠겨 있어요'}"><span class="str" style="height:${len}px"></span>${dollSVG({...d,dir:d.dir||'up'})}<span class="tag">${o?'열어보기':esc(d.from)}</span></button>`}).join('')+'</div>';
+    box.firstChild.style.height=(maxB+30)+'px';
+  }
   ds.forEach(d=>seen.add(d.id));firstPaint=false;
 }
 
@@ -479,6 +487,7 @@ try{const n=localStorage.getItem('teruteru.name');if(n)$('#mFrom').value=n}catch
 render();
 receive().then(()=>{if(state.loc)fetchWx();else if(!location.hash&&!$('#dRead').open)setTimeout(()=>{if(!state.loc&&!document.querySelector('dialog[open]'))openLoc()},600)});
 setInterval(()=>{if(document.visibilityState==='visible')fetchWx()},15*60*1000);
+let rw=0;new ResizeObserver(()=>{const w=$('#dolls').clientWidth;if(w&&Math.abs(w-rw)>8){rw=w;render()}}).observe($('#dolls'));
 document.addEventListener('visibilitychange',()=>{if(document.visibilityState==='visible')fetchWx()});
 }
 </script>
