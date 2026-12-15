@@ -221,6 +221,17 @@ body[data-w=dry]:not([data-night]) .cloud{opacity:1}
 @media(min-width:620px){body{background:linear-gradient(180deg,#faf4ec,#f1e6d8)!important}}
 #mTitle{font-size:clamp(22px,7vw,30px);white-space:nowrap;letter-spacing:-.02em}
 .head #who,.head #count,body[data-night] .head #who,body[data-night] .head #count{color:#fff!important;text-shadow:0 1px 8px rgba(40,90,150,.55)}
+
+#doneGrid{display:grid;grid-template-columns:repeat(3,1fr);gap:10px;margin:14px 0 4px;max-height:52vh;overflow:auto;padding:2px}
+.done-doll{display:flex;flex-direction:column;align-items:center;gap:2px;padding:10px 4px 8px;border:1.5px solid #eee2d3;border-radius:16px;background:#fffaf3;font:inherit;color:#4a3020;cursor:pointer}
+.done-doll svg{width:58px;height:70px;overflow:visible}
+.done-doll b{font-size:13px;font-weight:600}.done-doll small{font-size:10.5px;color:#9a8470}
+.doll.leaving{animation:leave .65s ease-in forwards!important}
+@keyframes leave{to{transform:translateY(60vh) rotate(18deg) scale(.4);opacity:0}}
+#dDone h2{font-size:clamp(24px,7vw,32px);white-space:nowrap;letter-spacing:-.02em}
+#chips{justify-content:flex-start!important}
+#chips>:first-child{margin-left:auto}#chips>:last-child{margin-right:auto}
+#toast{transition:transform .4s cubic-bezier(.3,1.4,.5,1),opacity .25s,visibility .25s}#toast:not(.on){opacity:0;visibility:hidden}
 </style>
 </head>
 <body data-w="wet" data-k="snow rain">
@@ -336,6 +347,12 @@ body[data-w=dry]:not([data-night]) .cloud{opacity:1}
   <div class="row" style="margin-top:8px"><button type="button" class="linkish" data-close>닫기</button></div>
 </div></dialog>
 
+<dialog id="dDone"><div class="dlg">
+  <h2>일을 다한 테루테루보즈</h2>
+  <p class="meta">날씨를 바꿔 주고 메시지까지 전한 인형들이에요. 누르면 다시 읽을 수 있어요.</p>
+  <div id="doneGrid"></div>
+  <div class="row"><button type="button" class="btn" data-close>닫기</button></div>
+</div></dialog>
 <dialog id="dRead"><div class="dlg" id="rBody"></div></dialog>
 <div id="toast" role="status"></div>
 
@@ -362,7 +379,8 @@ const API=`https://firestore.googleapis.com/v1/projects/${FB.project}/databases/
 const MINE='bt.mine.v1',NAMEKEY='bt.name';
 let gid=0,seen=new Set(),firstPaint=true;
 const artCache=new Map();
-let win=null,wid='',ownerKey='',priv=null,dolls=[],wx=null,hist=null,openSet=new Set();
+let win=null,wid='',ownerKey='',priv=null,dolls=[],wx=null,hist=null,openSet=new Set(),rdSet=new Set(),toArchive='';
+const hanging=()=>dolls.filter(d=>!rdSet.has(d.id)),doneDolls=()=>dolls.filter(d=>rdSet.has(d.id)).reverse();
 const josa=(w,a,b)=>{const c=String(w).charCodeAt(String(w).length-1);return w+((c>=0xac00&&c<=0xd7a3&&(c-0xac00)%28)?a:b)};
 const fmt=t=>{const d=new Date(t);return isNaN(d)?'':`${d.getMonth()+1}월 ${d.getDate()}일`};
 function toast(t){const el=$('#toast'),dl=document.querySelector('dialog[open]');(dl||document.body).appendChild(el);el.textContent=t;el.classList.add('on');clearTimeout(toast.t);toast.t=setTimeout(()=>el.classList.remove('on'),3400)}
@@ -487,7 +505,7 @@ async function currentWx(lat,lon,pastDays){
 }
 async function refreshWx(){
   if(!win||demo)return;
-  const locked=dolls.filter(d=>!openSet.has(d.id));
+  const locked=dolls.filter(d=>!isOpen(d));
   const oldest=locked.length?Math.min(...locked.map(d=>d.at)):Date.now();
   const days=Math.min(92,Math.max(1,Math.ceil((Date.now()-oldest)/864e5)+1));
   try{wx=await currentWx(win.lat,win.lon,locked.length?days:0)}catch(e){if(!wx)toast('날씨를 불러오지 못했어요. 잠시 뒤 다시 확인할게요');return}
@@ -497,7 +515,7 @@ function settle(announce){
   if(!wx)return render();
   let n=0;
   for(const d of dolls){
-    if(openSet.has(d.id))continue;
+    if(isOpen(d))continue;
     const want=d.dir==='up'?false:true;
     const hit=wx.hours.some(h=>h.t>=d.at&&h.wet===want)||wx.wet===want;
     if(hit){openSet.add(d.id);n++}
@@ -505,14 +523,14 @@ function settle(announce){
   if(announce&&n&&!firstPaint)toast(wx.wet?`비나 눈이 와요! 맑은 날 단 인형 ${n}개가 열렸어요`:`맑아졌어요! 비나 눈 오는 날 단 인형 ${n}개가 열렸어요`);
   render();
 }
-const isOpen=d=>openSet.has(d.id);
+const isOpen=d=>openSet.has(d.id)||rdSet.has(d.id);
 
 /* ---- view ---- */
 function setActs(){
   const a=$('#acts'),c=$('#chips');
   if(demo){
     a.innerHTML=`<button class="btn" id="dmFlip">${wx&&wx.wet?'맑게 바꿔보기':'비 오게 바꿔보기'}</button>`;
-    c.innerHTML=`<button class="chip" data-sky="${wx&&wx.kind==='snow'?'rain':'snow'}">${wx&&wx.kind==='snow'?'비로':'눈으로'}</button><button class="chip" id="dmNight">${wx&&!wx.day?'낮':'밤'}</button><button class="chip" id="dmReset">처음부터</button><button class="chip" id="dmExit">체험 끝내기</button>`;
+    c.innerHTML=`<button class="chip" data-sky="${wx&&wx.kind==='snow'?'rain':'snow'}">${wx&&wx.kind==='snow'?'비로':'눈으로'}</button><button class="chip" id="dmNight">${wx&&!wx.day?'낮':'밤'}</button>${rdSet.size?`<button class="chip" id="aDone">일을 다한 인형 ${rdSet.size}</button>`:''}<button class="chip" id="dmReset">처음부터</button><button class="chip" id="dmExit">체험 끝내기</button>`;
     return;
   }
   if(win&&wid&&!ownerKey){
@@ -520,7 +538,7 @@ function setActs(){
     c.innerHTML=`<button class="chip" id="aMine">내 창문 가기</button><button class="chip" id="aGift">테루테루보즈 보내기</button><button class="chip q" id="aHelp" aria-label="도움말">?</button>`;
   }else{
     a.innerHTML=`<button class="btn" id="aGift">테루테루보즈 보내기</button>`;
-    c.innerHTML=win?`<button class="chip" id="aShare">내 창문 공유</button><button class="chip" id="keyAgain">내 창문 링크 보관</button><button class="chip" id="townBtn">동네 · ${esc(win.town)}</button><button class="chip q" id="aHelp" aria-label="도움말">?</button>`:`<button class="chip q" id="aHelp" aria-label="도움말">?</button>`;
+    c.innerHTML=win?`${rdSet.size?`<button class="chip" id="aDone">일을 다한 인형 ${rdSet.size}</button>`:''}<button class="chip" id="aShare">내 창문 공유</button><button class="chip" id="keyAgain">내 창문 링크 보관</button><button class="chip" id="townBtn">동네 · ${esc(win.town)}</button><button class="chip q" id="aHelp" aria-label="도움말">?</button>`:`<button class="chip q" id="aHelp" aria-label="도움말">?</button>`;
   }
 }
 function render(){
@@ -530,12 +548,12 @@ function render(){
   if(wx&&!wx.day)document.body.dataset.night='';else delete document.body.dataset.night;
   setActs();
   if(win){
-    const open=dolls.filter(isOpen).length;
+    const hg=hanging(),open=hg.filter(isOpen).length,dn=dolls.length-hg.length;
     $('#who').textContent=`${demo?'체험 창문':(ownerKey?'내 창문':'친구의 창문')+' · '+win.town}${wx?` · ${wx.label}${Number.isFinite(wx.temp)?' '+wx.temp+'°':''}`:''}`;
-    $('#count').textContent=dolls.length?`달린 인형 ${dolls.length} · 열린 인형 ${open}`:'';
+    $('#count').textContent=dolls.length?`달린 인형 ${hg.length}${open?` · 열린 인형 ${open}`:''}${dn?` · 일을 다한 인형 ${dn}`:''}`:'';
   }
-  const box=$('#dolls'),ds=win?dolls:demoDolls;
-  if(win&&!ds.length){box.innerHTML=`<p class="empty">${ownerKey?'아직 달린 인형이 없어요<br>친구에게 링크를 보내 보세요':`아직 달린 인형이 없어요<br>첫 테루테루보즈를 달아 주세요`}</p>`}
+  const box=$('#dolls'),ds=win?hanging():demoDolls;
+  if(win&&!ds.length){box.innerHTML=`<p class="empty">${dolls.length?(ownerKey?'창문에 걸린 인형이 없어요<br>모두 일을 다 했어요':'지금 걸린 인형이 없어요<br>새 테루테루보즈를 달아 주세요'):(ownerKey?'아직 달린 인형이 없어요<br>친구에게 링크를 보내 보세요':`아직 달린 인형이 없어요<br>첫 테루테루보즈를 달아 주세요`)}</p>`}
   else{
     const W=box.clientWidth||320,cols=Math.max(3,Math.floor(W/128)),cw=W/cols,DS=Math.round(Math.min(150,cw*1.14));let maxB=0;box.style.setProperty('--ds',DS+'px');
     box.innerHTML='<div class="inner">'+ds.map((d,i)=>{
@@ -563,10 +581,35 @@ async function readDoll(id){
     let msg='메시지를 열지 못했어요. 내 창문 링크로 다시 열어 주세요.';
     try{msg=(await unseal(d.box)).m||''}catch(e){}
     b.innerHTML=`${big}<h2>${esc(d.from)}의 인형이 열렸어요</h2><p class="meta">${esc(fmt(d.at))}에 ${d.dir==='down'?'맑은 날 거꾸로':'비나 눈 오는 날'} 달았던 인형</p><p class="msg"></p><div class="row"><button class="ghost" data-close>닫기</button><button class="btn" id="rReply">답장 보내기</button></div>`;
-    b.querySelector('#rReply').addEventListener('click',()=>{$('#dRead').close();openMake('gift',d.from)});
+    b.querySelector('#rReply').addEventListener('click',()=>{$('#dRead').close();$('#dDone').close();openMake('gift',d.from)});
+    if(!rdSet.has(d.id))toArchive=d.id;
     b.querySelector('.msg').textContent=msg;
   }
   $('#dRead').showModal();
+}
+
+/* ---- 일을 다한 테루테루보즈 ---- */
+async function pushRd(tries){
+  const v=win.v,rd=[...rdSet].join(' ');
+  const body={fields:{rd:{stringValue:rd},lh:{stringValue:await lockOf(ownerKey,v+1)},v:{integerValue:String(v+1)},proof:{stringValue:await proofOf(ownerKey,v)}}};
+  const mask=['rd','lh','v','proof'].map(f=>'updateMask.fieldPaths='+f).join('&');
+  const r=await fetch(`${API}/windows/${wid}?key=${FB.key}&${mask}`,{method:'PATCH',headers:{'Content-Type':'application/json'},body:JSON.stringify(body)});
+  if(r.ok){win.v=v+1;win.rd=rd;return}
+  if(tries>0){const w=await fsGet('windows/'+wid);if(w){win.v=Number(w.v)||0;String(w.rd||'').split(' ').filter(Boolean).forEach(x=>rdSet.add(x));win.town=w.town;win.lat=w.lat;win.lon=w.lon}return pushRd(tries-1)}
+  throw new Error('rd '+r.status);
+}
+async function archive(id){
+  const el=document.querySelector(`.doll[data-id="${id}"]`);
+  if(el){el.classList.add('leaving');await new Promise(r=>setTimeout(r,650))}
+  rdSet.add(id);render();
+  toast('일을 다한 테루테루보즈 칸으로 옮겼어요');
+  if(demo)return;
+  try{await pushRd(2)}catch(e){toast('보관 기록을 저장하지 못했어요. 다음에 열 때 다시 옮길게요');rdSet.delete(id);render()}
+}
+function openDone(){
+  const list=doneDolls(),g=$('#doneGrid');
+  g.innerHTML=list.length?list.map(d=>`<button class="done-doll" data-id="${esc(d.id)}">${dollSVG(d)}<b>${esc(d.from)}</b><small>${esc(fmt(d.at))}</small></button>`).join(''):'<p class="meta">아직 없어요. 열린 인형의 메시지를 읽으면 여기로 와요.</p>';
+  $('#dDone').showModal();$('#dDone').scrollTop=0;
 }
 
 /* ---- loading a window ---- */
@@ -574,7 +617,7 @@ let demo=false;
 const DEMO_WX={sun:{wet:false,kind:'',label:'맑음',temp:4},rain:{wet:true,kind:'rain',label:'비',temp:6},snow:{wet:true,kind:'snow',label:'눈',temp:-1}};
 function demoSky(k){wx={...DEMO_WX[k],day:wx?wx.day:true,hours:[]};settle(true)}
 function startDemo(){
-  demo=true;wid='';ownerKey='demo';priv=null;openSet=new Set();firstPaint=true;seen=new Set();
+  demo=true;wid='';ownerKey='demo';priv=null;openSet=new Set();rdSet=new Set();toArchive='';firstPaint=true;seen=new Set();
   win={town:'체험',lat:0,lon:0,v:0};const t=Date.now()-36e5;
   dolls=[
     {id:'dm1',from:'지우',dir:'up',f:true,at:t,box:'demo:비 그치면 같이 산책 가자!',s:[]},
@@ -589,7 +632,7 @@ function startDemo(){
   toast('지금은 비 오는 체험 창문이에요. 아래에서 날씨를 바꿔 보세요');
 }
 async function loadWindow(){
-  demo=false;
+  demo=false;document.querySelectorAll('dialog[open]').forEach(d=>d.close());
   if(location.hash==='#demo'){startDemo();return}
   if(/^#g=/.test(location.hash)){await receiveGift();return}
   const m=location.hash.match(/^#w=([A-Za-z0-9]{10,24})(?:&k=([A-Za-z0-9_-]{40,48}))?$/);
@@ -597,7 +640,7 @@ async function loadWindow(){
   wid=m[1];ownerKey=m[2]||'';priv=null;dolls=[];openSet=new Set();wx=null;firstPaint=true;seen=new Set();
   try{win=await fsGet('windows/'+wid)}catch(e){toast('창문을 불러오지 못했어요. 잠시 뒤 다시 열어 주세요');return}
   if(!win){win=null;toast('없는 창문이에요. 링크를 다시 확인해 주세요');history.replaceState(null,'',location.pathname);render();return}
-  win.town=String(win.town||'').slice(0,20);win.v=Number(win.v)||0;
+  win.town=String(win.town||'').slice(0,20);win.v=Number(win.v)||0;rdSet=new Set(String(win.rd||'').split(' ').filter(Boolean));toArchive='';
   if(ownerKey){try{priv=await loadPriv(win.pub,ownerKey);remember(wid,ownerKey,'')}catch(e){ownerKey='';toast('내 창문 링크가 올바르지 않아요')}}
   document.title=ownerKey?'내 창문 · 부탁해 테루테루보즈':'친구의 창문 · 부탁해 테루테루보즈';
   render();await loadDolls();refreshWx();
@@ -749,6 +792,7 @@ document.addEventListener('click',e=>{
   else if(t.id==='dmExit'){location.hash='';goMine()}
   else if(t.id==='dmNight'){wx={...wx,day:!wx.day};render()}
   else if(t.id==='dmReset')startDemo();
+  else if(t.id==='aDone')openDone();
   else if(t.id==='aNew')goMine();
   else if(t.id==='townBtn')openLoc();
   else if(t.id==='aMine')goMine();
@@ -786,6 +830,9 @@ $('#undo').addEventListener('click',()=>{strokes.pop();redraw()});
 $('#clear').addEventListener('click',()=>{if(strokes.length&&!strokes[strokes.length-1].x){strokes.push({x:1});redraw()}});
 $('#defFace').addEventListener('change',drawPreview);
 $('#dolls').addEventListener('click',e=>{const b=e.target.closest('.doll');if(b)readDoll(b.dataset.id)});
+$('#doneGrid').addEventListener('click',e=>{const b=e.target.closest('.done-doll');if(b)readDoll(b.dataset.id)});
+const ARCHIVE_LIVE=false;
+$('#dRead').addEventListener('close',()=>{const id=toArchive;toArchive='';if(id&&ownerKey&&!rdSet.has(id)&&(ARCHIVE_LIVE||demo))setTimeout(()=>archive(id),250)});
 window.addEventListener('hashchange',loadWindow);
 
 (function sky(){
@@ -800,7 +847,7 @@ window.addEventListener('hashchange',loadWindow);
   if(entry){try{const m=await ensureMine();history.replaceState(null,'',`${location.pathname}#w=${m.w}&k=${m.k}`)}catch(e){toast('창문을 열지 못했어요. 잠시 뒤 새로고침해 주세요')}}
   await loadWindow();
   const fresh=()=>{try{if(ownerKey&&localStorage.getItem('bt.fresh')&&!document.querySelector('dialog[open]')){localStorage.removeItem('bt.fresh');showSave(true)}}catch(e){}};
-  if(entry&&ownerKey){openMake('gift');['#dMake','#dLink'].forEach(q=>$(q).addEventListener('close',()=>setTimeout(fresh,400)))}
+  if(entry&&ownerKey){try{localStorage.removeItem('bt.fresh')}catch(e){}openMake('gift')}
   else setTimeout(fresh,700);
 })();
 setInterval(()=>{if(document.visibilityState==='visible'&&win){loadDolls().then(refreshWx)}},10*60*1000);
