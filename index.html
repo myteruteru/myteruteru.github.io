@@ -219,6 +219,7 @@ body[data-w=dry]:not([data-night]) .cloud{opacity:1}
 #acts .btn{background:var(--acc)!important;box-shadow:0 8px 18px rgba(255,107,107,.35)!important}
 .chip{border-color:#e6dccf!important;background:#fff!important}
 @media(min-width:620px){body{background:linear-gradient(180deg,#faf4ec,#f1e6d8)!important}}
+#mTitle{font-size:clamp(22px,7vw,30px);white-space:nowrap;letter-spacing:-.02em}
 </style>
 </head>
 <body data-w="wet" data-k="snow rain">
@@ -762,9 +763,12 @@ window.addEventListener('hashchange',loadWindow);
 })();
 
 (async()=>{
-  if(!location.hash){try{const m=await ensureMine();history.replaceState(null,'',`${location.pathname}#w=${m.w}&k=${m.k}`)}catch(e){toast('창문을 열지 못했어요. 잠시 뒤 새로고침해 주세요')}}
+  const entry=!location.hash;
+  if(entry){try{const m=await ensureMine();history.replaceState(null,'',`${location.pathname}#w=${m.w}&k=${m.k}`)}catch(e){toast('창문을 열지 못했어요. 잠시 뒤 새로고침해 주세요')}}
   await loadWindow();
-  try{if(ownerKey&&localStorage.getItem('bt.fresh')){localStorage.removeItem('bt.fresh');setTimeout(()=>{if(!document.querySelector('dialog[open]'))showSave(true)},700)}}catch(e){}
+  const fresh=()=>{try{if(ownerKey&&localStorage.getItem('bt.fresh')&&!document.querySelector('dialog[open]')){localStorage.removeItem('bt.fresh');showSave(true)}}catch(e){}};
+  if(entry&&ownerKey){openMake('gift');['#dMake','#dLink'].forEach(q=>$(q).addEventListener('close',()=>setTimeout(fresh,400)))}
+  else setTimeout(fresh,700);
 })();
 setInterval(()=>{if(document.visibilityState==='visible'&&win){loadDolls().then(refreshWx)}},10*60*1000);
 document.addEventListener('visibilitychange',()=>{if(document.visibilityState==='visible'&&win)loadDolls().then(refreshWx)});
