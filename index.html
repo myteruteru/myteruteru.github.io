@@ -254,6 +254,7 @@ body[data-w=dry]:not([data-night]) .cloud{opacity:1}
     <p><b>맑은 날</b> 단 인형은 거꾸로 달리고, <b>비나 눈이 오는 날</b> 열려요.</p>
     <p>인형을 만들어 링크로 보내면, 받은 사람이 링크를 연 날 그 사람 창문에 걸려요.</p>
     <p class="meta" style="text-align:left">날씨는 창문 주인 동네의 실제 날씨로 확인해요. 흐리거나 안개가 껴도 비나 눈이 내리지 않으면 맑은 날로 쳐요. 메시지는 창문 주인만 열어볼 수 있어요.</p>
+    <p><a href="#demo" class="btn" style="display:inline-block;text-decoration:none" onclick="document.getElementById('dHelp').close()">열리는 모습 체험해 보기</a></p>
     <p class="meta" style="text-align:left">날씨 정보: <a href="https://open-meteo.com/" rel="noopener">Open-Meteo</a></p>
   </div>
   <div class="row"><button type="button" class="btn" data-close>알겠어요</button></div>
@@ -441,6 +442,7 @@ async function seal(pubB64,obj){
   const all=new Uint8Array(65+12+ct.length);all.set(ep,0);all.set(iv,65);all.set(ct,77);return b64u(all);
 }
 async function unseal(box){
+  if(box.startsWith('demo:'))return {m:box.slice(5)};
   const all=unb64u(box);
   const ep=await crypto.subtle.importKey('raw',all.slice(0,65),EC,false,[]);
   const aes=await crypto.subtle.deriveKey({name:'ECDH',public:ep},priv,{name:'AES-GCM',length:256},false,['decrypt']);
@@ -484,7 +486,7 @@ async function currentWx(lat,lon,pastDays){
   return out;
 }
 async function refreshWx(){
-  if(!win)return;
+  if(!win||demo)return;
   const locked=dolls.filter(d=>!openSet.has(d.id));
   const oldest=locked.length?Math.min(...locked.map(d=>d.at)):Date.now();
   const days=Math.min(92,Math.max(1,Math.ceil((Date.now()-oldest)/864e5)+1));
@@ -508,6 +510,11 @@ const isOpen=d=>openSet.has(d.id);
 /* ---- view ---- */
 function setActs(){
   const a=$('#acts'),c=$('#chips');
+  if(demo){
+    a.innerHTML=`<button class="btn" id="dmFlip">${wx&&wx.wet?'맑게 바꿔보기':'비 오게 바꿔보기'}</button>`;
+    c.innerHTML=`<button class="chip" data-sky="${wx&&wx.kind==='snow'?'rain':'snow'}">${wx&&wx.kind==='snow'?'비로':'눈으로'}</button><button class="chip" id="dmNight">${wx&&!wx.day?'낮':'밤'}</button><button class="chip" id="dmReset">처음부터</button><button class="chip" id="dmExit">체험 끝내기</button>`;
+    return;
+  }
   if(win&&wid&&!ownerKey){
     a.innerHTML=`<button class="btn" id="aHang">테루테루보즈 달아주기</button>`;
     c.innerHTML=`<button class="chip" id="aMine">내 창문 가기</button><button class="chip" id="aGift">테루테루보즈 보내기</button><button class="chip q" id="aHelp" aria-label="도움말">?</button>`;
@@ -524,7 +531,7 @@ function render(){
   setActs();
   if(win){
     const open=dolls.filter(isOpen).length;
-    $('#who').textContent=`${ownerKey?'내 창문':'친구의 창문'} · ${win.town}${wx?` · ${wx.label}${Number.isFinite(wx.temp)?' '+wx.temp+'°':''}`:''}`;
+    $('#who').textContent=`${demo?'체험 창문':(ownerKey?'내 창문':'친구의 창문')+' · '+win.town}${wx?` · ${wx.label}${Number.isFinite(wx.temp)?' '+wx.temp+'°':''}`:''}`;
     $('#count').textContent=dolls.length?`달린 인형 ${dolls.length} · 열린 인형 ${open}`:'';
   }
   const box=$('#dolls'),ds=win?dolls:demoDolls;
@@ -563,7 +570,27 @@ async function readDoll(id){
 }
 
 /* ---- loading a window ---- */
+let demo=false;
+const DEMO_WX={sun:{wet:false,kind:'',label:'맑음',temp:4},rain:{wet:true,kind:'rain',label:'비',temp:6},snow:{wet:true,kind:'snow',label:'눈',temp:-1}};
+function demoSky(k){wx={...DEMO_WX[k],day:wx?wx.day:true,hours:[]};settle(true)}
+function startDemo(){
+  demo=true;wid='';ownerKey='demo';priv=null;openSet=new Set();firstPaint=true;seen=new Set();
+  win={town:'체험',lat:0,lon:0,v:0};const t=Date.now()-36e5;
+  dolls=[
+    {id:'dm1',from:'지우',dir:'up',f:true,at:t,box:'demo:비 그치면 같이 산책 가자!',s:[]},
+    {id:'dm2',from:'민호',dir:'up',f:true,at:t+6e4,box:'우산 챙겼어? 오늘도 수고했어 :)',s:[]},
+    {id:'dm3',from:'서연',dir:'up',f:true,at:t+12e4,box:'demo:비 오는 날 생각나서 달아놨어. 날 개면 연락해!',s:[]},
+    {id:'dm4',from:'하린',dir:'up',f:true,at:t+18e4,box:'demo:비 오는 날엔 따뜻한 코코아 마시기!',s:[]}
+  ];
+  dolls[1].box='demo:'+dolls[1].box;
+  wx={...DEMO_WX.rain,day:true,hours:[]};
+  document.title='체험 창문 · 부탁해 테루테루보즈';
+  settle(false);firstPaint=false;
+  toast('지금은 비 오는 체험 창문이에요. 아래에서 날씨를 바꿔 보세요');
+}
 async function loadWindow(){
+  demo=false;
+  if(location.hash==='#demo'){startDemo();return}
   if(/^#g=/.test(location.hash)){await receiveGift();return}
   const m=location.hash.match(/^#w=([A-Za-z0-9]{10,24})(?:&k=([A-Za-z0-9_-]{40,48}))?$/);
   if(!m){win=null;wid='';ownerKey='';priv=null;dolls=[];render();return}
@@ -717,7 +744,12 @@ async function hang(e){
 document.addEventListener('click',e=>{
   const t=e.target.closest('button,[data-close]');if(!t)return;
   if(t.matches('[data-close]')){t.closest('dialog').close();return}
-  if(t.id==='aNew')goMine();
+  if(t.dataset.sky)demoSky(t.dataset.sky);
+  else if(t.id==='dmFlip')demoSky(wx&&wx.wet?'sun':'rain');
+  else if(t.id==='dmExit'){location.hash='';goMine()}
+  else if(t.id==='dmNight'){wx={...wx,day:!wx.day};render()}
+  else if(t.id==='dmReset')startDemo();
+  else if(t.id==='aNew')goMine();
   else if(t.id==='townBtn')openLoc();
   else if(t.id==='aMine')goMine();
   else if(t.id==='aHang')openMake('hang');
