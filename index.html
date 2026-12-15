@@ -1,0 +1,473 @@
+<!DOCTYPE html>
+<html lang="ko">
+<head>
+<meta charset="utf-8">
+<meta name="viewport" content="width=device-width,initial-scale=1">
+<title>테루테루보즈를 달아줘</title>
+<meta name="description" content="친구 창문에 테루테루보즈를 달아주세요. 비가 오던 날 단 인형은 날이 개야, 맑은 날 거꾸로 단 인형은 비가 와야 열어볼 수 있어요.">
+<meta property="og:title" content="테루테루보즈를 달아줘">
+<meta property="og:description" content="비가 그쳐야만 열어볼 수 있는 메시지. 인형을 꾸며서 링크로 보내 보세요.">
+<meta property="og:type" content="website">
+<meta property="og:image" content="https://myteruteru.github.io/og.png">
+<meta name="twitter:card" content="summary_large_image">
+<meta name="twitter:image" content="https://myteruteru.github.io/og.png">
+<meta name="theme-color" content="#f8efe4">
+<link rel="icon" href="data:image/svg+xml,%3Csvg xmlns='http://www.w3.org/2000/svg' viewBox='0 0 80 96'%3E%3Cpath d='M27 50C18 60 12 72 10 84Q17 92 25 86Q32 93 40 87Q48 93 55 86Q63 92 70 84C68 72 62 60 53 50Z' fill='%23fff' stroke='%23c9c0d8' stroke-width='3'/%3E%3Cellipse cx='40' cy='30' rx='27' ry='25' fill='%23fff' stroke='%23c9c0d8' stroke-width='3'/%3E%3Cpath d='M27 51Q40 56 53 51' stroke='%23d93a3a' stroke-width='4' fill='none'/%3E%3C/svg%3E">
+<link rel="preconnect" href="https://fonts.googleapis.com">
+<link rel="stylesheet" href="https://fonts.googleapis.com/css2?family=Cute+Font&family=Gowun+Dodum&display=swap">
+<style>
+:root{color-scheme:light;--wall:#f8efe4;--wall2:#f1e2d2;--ink:#4a3020;--soft:#86664f;--card:#fffaf3;--line:#ead9c6;--wood:#a8754d;--wood2:#8a5d3b;--red:#e04f4f}
+*{box-sizing:border-box;min-width:0}
+body{margin:0;min-height:100vh;background:linear-gradient(180deg,var(--wall),var(--wall2)) fixed;color:var(--ink);font:16px/1.6 "Gowun Dodum",system-ui,sans-serif;overflow-x:clip}
+h1,h2,.cute{font-family:"Cute Font","Gowun Dodum",sans-serif;font-weight:400}
+button{font:inherit;cursor:pointer;color:inherit}
+:focus-visible{outline:3px solid var(--red);outline-offset:3px}
+[hidden]{display:none!important}
+@media (prefers-reduced-motion:reduce){*,*::before,*::after{animation:none!important;transition:none!important}}
+
+header{max-width:520px;margin:0 auto;padding:30px 18px 14px}
+#who{margin:0;font-size:14px;color:var(--soft)}
+header h1{margin:2px 0 0;font-size:clamp(44px,12vw,56px);line-height:1}
+.acts{display:flex;gap:10px;margin-top:14px}
+.btn{flex:1;min-height:52px;padding:0 20px;border:0;border-radius:999px;background:var(--red);color:#fff;font-family:"Cute Font",sans-serif;font-size:30px;line-height:1;box-shadow:0 8px 18px #e04f4f40}
+.btn:disabled{opacity:.5}
+.ghost{min-height:52px;padding:0 18px;border-radius:999px;border:1.5px solid var(--ink);background:var(--card);font-size:15px;color:var(--ink)}
+
+.stage{max-width:520px;margin:0 auto;padding:0 18px}
+.win{position:relative;height:min(560px,72vh);min-height:440px;border:16px solid var(--wood);border-radius:12px;overflow:hidden;box-shadow:0 22px 44px #6e46282e;transition:background .8s}
+body[data-w=wet] .win{background:linear-gradient(180deg,#a8cdf2 0%,#cfe2f6 55%,#eef5fb 100%)}
+body[data-w=dry] .win{background:linear-gradient(180deg,#78c2ff 0%,#bfe3ff 55%,#fff1d4 100%)}
+body[data-w=dry][data-night] .win,body[data-w=wet][data-night] .win{background:linear-gradient(180deg,#26345e 0%,#3e4c7c 60%,#6a6a92 100%)}
+.edge{position:absolute;inset:0;z-index:6;pointer-events:none;box-shadow:inset 0 0 0 3px var(--wood2),inset 0 6px 10px #0000001f}
+.sky{position:absolute;inset:0;pointer-events:none}
+.flake{position:absolute;top:-12px;border-radius:50%;background:#fff;box-shadow:0 0 0 1px #7896be40;animation:fall linear infinite;opacity:0;transition:opacity .6s}
+.streak{position:absolute;top:-30px;width:1.5px;height:18px;border-radius:2px;background:#6f8fbf80;animation:fall linear infinite;opacity:0;transition:opacity .6s}
+body[data-k~=snow] .flake{opacity:1}
+body[data-k~=rain] .streak{opacity:1}
+@keyframes fall{to{transform:translate(-30px,620px)}}
+.sun{position:absolute;right:14%;top:9%;width:96px;height:96px;border-radius:50%;background:radial-gradient(circle,#fff7d1,#ffd970 60%,#ffd97000 72%);box-shadow:0 0 70px 30px #ffecaa99;opacity:0;transition:opacity .8s}
+body[data-w=dry]:not([data-night]) .sun{opacity:1}
+.frost{position:absolute;inset:0;pointer-events:none;background:radial-gradient(circle at 0 0,#fffffff0 0,#fff0 32%),radial-gradient(circle at 100% 0,#ffffffc0 0,#fff0 26%),radial-gradient(circle at 0 100%,#ffffffd8 0,#fff0 34%),radial-gradient(circle at 100% 100%,#fffffff0 0,#fff0 36%);transition:opacity .8s}
+body[data-w=dry] .frost{opacity:.45}
+.mull{position:absolute;background:var(--wood)}
+.mull.v{left:50%;top:0;bottom:0;width:10px;margin-left:-5px}
+.mull.h{left:0;right:0;top:60%;height:10px}
+.lights{position:absolute;left:0;top:0;width:100%;height:60px}
+.rod{position:absolute;left:0;right:0;top:55px;height:7px;background:var(--wood2);z-index:2;box-shadow:0 2px 4px #0002}
+.rod::before,.rod::after{content:"";position:absolute;top:-5px;width:12px;height:17px;border-radius:2px;background:var(--wood)}
+.rod::before{left:0}.rod::after{right:0}
+#dolls{position:absolute;z-index:3;left:6px;right:6px;top:59px;bottom:0;display:flex;flex-wrap:wrap;justify-content:space-around;align-content:flex-start;gap:0 4px;overflow-y:auto;scrollbar-width:none;padding-bottom:20px}
+.doll{display:flex;flex-direction:column;align-items:center;background:none;border:0;padding:0;transform-origin:50% 0;animation:sway 3.6s ease-in-out infinite alternate}
+@keyframes sway{from{transform:rotate(-3deg)}to{transform:rotate(3deg)}}
+.doll .str{width:1.5px;background:#fff;box-shadow:0 0 2px #4a302066}
+.doll svg{width:76px;height:91px;display:block;overflow:visible;filter:drop-shadow(0 6px 6px #3a305a2e);transition:transform .2s}
+.doll:hover svg{transform:scale(1.06)}
+.doll .tag{margin-top:1px;font-size:13px;padding:1px 9px;border-radius:999px;background:#fffffff0;color:#4a3020;white-space:nowrap;max-width:92px;overflow:hidden;text-overflow:ellipsis;box-shadow:0 1px 3px #0002}
+.doll.open svg{filter:drop-shadow(0 0 12px #fff3c0) drop-shadow(0 6px 6px #3a305a2e)}
+.doll.open .tag{background:var(--red);color:#fff}
+.doll.new{animation:dropin .8s cubic-bezier(.3,1.6,.5,1),sway 3.6s .8s ease-in-out infinite alternate}
+@keyframes dropin{from{transform:translateY(-140px)}}
+.empty{margin:70px auto 0;max-width:250px;text-align:center;font-family:"Cute Font",sans-serif;font-size:28px;line-height:1.15;color:#4a5f85}
+body[data-night] .empty{color:#e6ecff}
+.sill{position:relative;height:18px;margin:-4px -10px 0;border-radius:6px;background:#c08a5f;box-shadow:0 10px 18px #6e46283a}
+.orn{position:absolute;bottom:14px;border-radius:50%;box-shadow:inset -4px -4px 0 #0000001f}
+
+.info{max-width:520px;margin:0 auto;padding:30px 18px 50px;display:grid;gap:14px}
+.card{background:var(--card);border:1px solid var(--line);border-radius:20px;padding:18px 20px}
+.card h2{margin:0 0 6px;font-size:32px;line-height:1.05}
+.stat{display:flex;gap:8px}
+.stat div{flex:1;text-align:center;padding:8px 2px;border-radius:14px;background:#f7ece0}
+.big{display:block;font-family:"Cute Font",sans-serif;font-size:40px;line-height:1}
+.stat small{font-size:13px;color:var(--soft)}
+.rules p{margin:6px 0}
+.rules b{color:var(--red)}
+.fine{font-size:14px;color:var(--soft);margin:6px 0 0}
+.linkish{border:0;background:none;padding:0;text-decoration:underline;color:var(--ink);font-size:14px}
+.seg{display:flex;padding:4px;border-radius:999px;background:#f2e5d6;margin:8px 0}
+.seg button{flex:1;min-height:44px;border:0;border-radius:999px;background:none;font-family:"Cute Font",sans-serif;font-size:21px;line-height:1;white-space:nowrap}
+.seg button[aria-pressed=true]{background:var(--ink);color:#fff}
+details summary{cursor:pointer;font-size:14px;color:var(--soft)}
+footer{max-width:520px;margin:0 auto;padding:0 18px 40px;font-size:13px;color:var(--soft);text-align:center}
+footer a{color:var(--soft)}
+
+dialog{border:0;border-radius:26px;padding:0;width:min(440px,calc(100% - 20px));max-height:calc(100% - 20px);background:#fffaf3;color:#4a3020;box-shadow:0 30px 80px #2a1a1066}
+dialog::backdrop{background:#2a1a1066;backdrop-filter:blur(4px);-webkit-backdrop-filter:blur(4px)}
+.dlg{padding:22px 20px 20px}
+.dlg h2{margin:0;font-size:38px;line-height:1;text-align:center}
+.dlg label{display:block;font-size:14px;margin:12px 0 5px;color:#86664f}
+.dlg input[type=text],.dlg textarea,.dlg select{width:100%;font:16px "Gowun Dodum",sans-serif;padding:11px 14px;border-radius:14px;border:1.5px solid #ead9c6;background:#fff;color:#4a3020}
+.dlg textarea{min-height:92px;resize:vertical}
+.two{display:flex;gap:10px}.two>div{flex:1}
+.row{display:flex;gap:10px;justify-content:center;margin-top:18px;flex-wrap:wrap}
+.dlg .btn{flex:0 1 240px}
+.rule{margin:4px 0 0;text-align:center;font-size:14px;color:#86664f}
+.studio{display:flex;flex-direction:column;align-items:center;gap:10px;margin-top:10px;padding:14px;border-radius:20px;background:linear-gradient(180deg,#cfe2f6,#eef5fb)}
+.pad{position:relative;width:200px;height:240px}
+.pad svg,.pad canvas{position:absolute;inset:0;width:200px;height:240px}
+.pad canvas{touch-action:none;cursor:crosshair}
+.tools{display:flex;flex-wrap:wrap;gap:6px;justify-content:center;align-items:center}
+.sw{width:34px;height:34px;border-radius:50%;border:3px solid #fff;box-shadow:0 0 0 1px #0002}
+.sw[aria-pressed=true]{box-shadow:0 0 0 3px #4a3020}
+.tb{min-height:36px;padding:0 12px;border-radius:999px;border:1.5px solid #c9b29c;background:#fff;font-size:14px;color:#4a3020}
+.tb[aria-pressed=true]{background:#4a3020;color:#fff;border-color:#4a3020}
+.st{width:42px;height:42px;border-radius:12px;border:1.5px solid #c9b29c;background:#fff;display:grid;place-items:center;padding:0}
+.st[aria-pressed=true]{border-color:#4a3020;box-shadow:0 0 0 2px #4a3020}
+.check{display:flex!important;align-items:center;gap:6px;font-size:14px;color:#4a3020!important;margin:0!important}
+.check input{width:20px;height:20px;accent-color:#e04f4f}
+.linkbox{margin-top:12px;padding:12px 14px;border-radius:14px;background:#f6ede2;font-size:13px;word-break:break-all;max-height:90px;overflow:auto}
+.msg{white-space:pre-wrap;font-family:"Cute Font",sans-serif;font-size:28px;line-height:1.25;margin:14px 0 4px;padding:14px 16px;border-radius:16px;background:#f6ede2;overflow-wrap:anywhere;text-align:center}
+.big-doll{display:flex;justify-content:center}
+.big-doll svg{width:120px;height:144px;overflow:visible;filter:drop-shadow(0 6px 8px #3a305a2e)}
+.meta{font-size:14px;color:#86664f;text-align:center;margin:4px 0 0}
+.cities{display:grid;grid-template-columns:repeat(4,minmax(0,1fr));gap:6px;margin-top:10px}
+.cities button{min-height:44px;border-radius:12px;border:1.5px solid #ead9c6;background:#fff;font-size:15px}
+#toast{position:fixed;left:50%;bottom:22px;transform:translate(-50%,170%);background:#4a3020;color:#fffaf3;padding:12px 20px;border-radius:999px;font-size:15px;transition:transform .4s cubic-bezier(.3,1.4,.5,1);z-index:60;max-width:calc(100% - 24px);text-align:center}
+#toast.on{transform:translate(-50%,0)}
+</style>
+</head>
+<body data-w="wet" data-k="snow rain">
+
+<header>
+  <p id="who">내 창문</p>
+  <h1>테루테루보즈를 달아줘</h1>
+  <div class="acts">
+    <button class="btn" id="make">인형 만들어 보내기</button>
+  </div>
+</header>
+
+<section class="stage" aria-label="내 창문">
+  <div class="win">
+    <div class="sky" id="sky"><div class="sun"></div></div>
+    <div class="frost"></div>
+    <div class="mull v"></div><div class="mull h"></div>
+    <svg class="lights" viewBox="0 0 300 60" preserveAspectRatio="none" aria-hidden="true"><path d="M0 8Q75 44 150 20T300 30" stroke="#3d5a3a" stroke-width="1.5" fill="none" vector-effect="non-scaling-stroke"/><g id="bulbs"></g></svg>
+    <div class="rod"></div>
+    <div id="dolls"></div>
+    <div class="edge"></div>
+  </div>
+  <div class="sill"><span class="orn" style="left:36px;width:30px;height:30px;background:#e04f4f"></span><span class="orn" style="left:70px;width:22px;height:22px;background:#ffd36b"></span></div>
+</section>
+
+<section class="info">
+  <div class="card">
+    <h2 id="status">날씨를 확인하는 중</h2>
+    <div class="stat">
+      <div><span class="big" id="nAll">0</span><small>받은 인형</small></div>
+      <div><span class="big" id="nOpen">0</span><small>열린 인형</small></div>
+      <div><span class="big" id="nWait">0</span><small>기다리는 중</small></div>
+    </div>
+    <p class="fine"><span id="locLine">동네를 아직 정하지 않았어요.</span> <button class="linkish" id="changeLoc">동네 바꾸기</button></p>
+  </div>
+  <div class="card rules">
+    <h2>이렇게 열려요</h2>
+    <p>친구가 보낸 링크를 열면 그때 내 동네 날씨에 맞춰 인형이 걸려요.</p>
+    <p><b>눈이나 비가 오는 날</b> 걸린 인형은 <b>맑은 날</b> 열려요.</p>
+    <p><b>맑은 날</b> 걸린 인형은 거꾸로 달리고, <b>눈이나 비가 오는 날</b> 열려요.</p>
+    <p class="fine">흐리거나 안개가 껴도 눈비가 내리지 않으면 맑은 날로 쳐요.</p>
+    <p class="fine">날씨는 내 동네의 실제 날씨로 확인해요. 받은 인형은 이 기기에만 저장돼요.</p>
+  </div>
+</section>
+<footer>날씨 정보: <a href="https://open-meteo.com/" rel="noopener">Open-Meteo</a></footer>
+
+<dialog id="dMake"><form class="dlg" id="fMake" method="dialog">
+  <h2>인형 만들기</h2>
+  <p class="rule">펜으로 그리거나 스티커를 붙여서 꾸며 보세요. 스티커는 고른 뒤 인형을 톡 누르면 붙어요.</p>
+  <div class="studio">
+    <div class="pad"><span id="mPrev"></span><canvas id="pad" width="400" height="480" aria-label="인형에 그림 그리기"></canvas></div>
+    <div class="tools" id="colors"></div>
+    <div class="tools" id="stamps" aria-label="스티커"></div>
+    <div class="tools">
+      <button type="button" class="tb" data-size="3" aria-pressed="false">가늘게</button>
+      <button type="button" class="tb" data-size="6" aria-pressed="true">보통</button>
+      <button type="button" class="tb" data-size="12" aria-pressed="false">굵게</button>
+      <button type="button" class="tb" id="eraser" aria-pressed="false">지우개</button>
+      <button type="button" class="tb" id="undo">되돌리기</button>
+      <button type="button" class="tb" id="clear">다 지우기</button>
+    </div>
+    <label class="check"><input type="checkbox" id="defFace" checked>기본 얼굴 넣기 (끄면 얼굴을 직접 그려요)</label>
+  </div>
+  <div class="two">
+    <div><label for="mTo">받는 사람</label><input type="text" id="mTo" maxlength="12" placeholder="받는 사람 이름"></div>
+    <div><label for="mFrom">보내는 사람</label><input type="text" id="mFrom" maxlength="12" required placeholder="내 이름"></div>
+  </div>
+  <label for="mMsg">메시지</label>
+  <textarea id="mMsg" maxlength="200" required placeholder="날씨가 바뀌어야 열리는 메시지"></textarea>
+  <div class="row"><button type="button" class="ghost" id="mCancel">취소</button><button class="btn" id="mOk">링크 만들기</button></div>
+</form></dialog>
+
+<dialog id="dLink"><div class="dlg">
+  <h2>링크가 만들어졌어요</h2>
+  <p class="rule">이 링크를 받은 사람의 창문에 인형이 걸려요. 눈비 오는 날 걸리면 맑은 날, 맑은 날 걸리면 눈비 오는 날 열려요.</p>
+  <div class="big-doll" id="lDoll"></div>
+  <div class="linkbox" id="lUrl"></div>
+  <div class="row"><button type="button" class="ghost" id="lCopy">링크 복사</button><button type="button" class="btn" id="lShare">보내기</button></div>
+  <div class="row" style="margin-top:8px"><button type="button" class="linkish" data-close>닫기</button></div>
+</div></dialog>
+
+<dialog id="dLoc"><div class="dlg">
+  <h2>내 동네는 어디예요?</h2>
+  <p class="rule">인형은 이 동네의 실제 날씨가 바뀌어야 열려요.</p>
+  <div class="row" style="margin-top:12px"><button type="button" class="ghost" id="geo">현재 위치 쓰기</button></div>
+  <div class="cities" id="cities"></div>
+  <div class="row"><button type="button" class="linkish" data-close>나중에</button></div>
+</div></dialog>
+
+<dialog id="dRead"><div class="dlg" id="rBody"></div></dialog>
+<div id="toast" role="status"></div>
+
+<script>
+{
+const $=s=>document.querySelector(s);
+const esc=s=>String(s??'').replace(/[&<>"']/g,c=>({'&':'&amp;','<':'&lt;','>':'&gt;','"':'&quot;',"'":'&#39;'}[c]));
+const SKIRT='M27 50C18 60 12 72 10 84Q17 92 25 86Q32 93 40 87Q48 93 55 86Q63 92 70 84C68 72 62 60 53 50Z';
+const COLORS=['#3b3550','#e0566f','#ff9fb6','#6f9fe0','#f2b134','#57a86b'],SIZES=[3,6,12];
+const STAMPS={
+  heart:[['M0 9C-9 3-12-2-12-5C-12-10-6-12-2-8L0-6L2-8C6-12 12-10 12-5C12-2 9 3 0 9Z','#ff6b8a']],
+  star:[['M0-12L3.5-4L12-3.7L5.5 2L7.4 11L0 6.4L-7.4 11L-5.5 2L-12-3.7L-3.5-4Z','#ffc94d']],
+  flower:[['M0-10A5 5 0 1 1 0-0.01ZM9.5-3.1A5 5 0 1 1 0 0ZM5.9 8.1A5 5 0 1 1 0 0ZM-5.9 8.1A5 5 0 1 1 0 0ZM-9.5-3.1A5 5 0 1 1 0 0Z','#ffa3c0'],['M4 0A4 4 0 1 1-4 0A4 4 0 1 1 4 0Z','#ffd36b']],
+  leaf:[['M-10 8C-10-4-2-11 10-10C11 2 3 10-10 8Z','#7cc47f'],['M-8 6L7-7','#4f9a55','s']],
+  snow:[['M0-11V11M-9.5-5.5L9.5 5.5M-9.5 5.5L9.5-5.5','#7fb2e8','s']],
+  drop:[['M0-12C5-4 8 0 8 4A8 8 0 0 1-8 4C-8 0-5-4 0-12Z','#7fb6ff']],
+};
+const stampIcon=k=>`<svg viewBox="-13 -13 26 26" width="24" height="24" aria-hidden="true">${STAMPS[k].map(([d,c,t])=>t?`<path d="${d}" stroke="${c}" stroke-width="2.6" stroke-linecap="round" fill="none"/>`:`<path d="${d}" fill="${c}"/>`).join('')}</svg>`;
+const CITIES=[['서울',37.5665,126.978],['부산',35.1796,129.0756],['인천',37.4563,126.7052],['대구',35.8714,128.6014],['대전',36.3504,127.3845],['광주',35.1595,126.8526],['울산',35.5384,129.3114],['세종',36.48,127.289],['수원',37.2636,127.0286],['춘천',37.8813,127.7298],['강릉',37.7519,128.8761],['청주',36.6424,127.489],['전주',35.8242,127.148],['포항',36.019,129.3435],['창원',35.228,128.6811],['제주',33.4996,126.5312]];
+const KEY='teruteru.v1';
+let state={loc:null,dolls:[]},wx=null,gid=0,seen=new Set(),firstPaint=true;
+const artCache=new Map();
+
+function load(){try{const v=JSON.parse(localStorage.getItem(KEY)||'null');if(v&&Array.isArray(v.dolls))state=v}catch(e){}}
+function save(){try{localStorage.setItem(KEY,JSON.stringify(state))}catch(e){}}
+function toast(t){const el=$('#toast');el.textContent=t;el.classList.add('on');clearTimeout(toast.t);toast.t=setTimeout(()=>el.classList.remove('on'),3400)}
+
+/* ---- strokes -> picture ---- */
+function paint(ctx,strokes,scale){
+  for(const s of strokes){
+    if(s.x){ctx.clearRect(0,0,ctx.canvas.width,ctx.canvas.height);continue}
+    if(s.k){ctx.save();ctx.globalCompositeOperation='source-over';ctx.translate(s.sx*scale,s.sy*scale);ctx.scale(scale,scale);
+      for(const [d,c,t] of STAMPS[s.k]||[]){const p2=new Path2D(d);if(t){ctx.strokeStyle=c;ctx.lineWidth=2.6;ctx.lineCap='round';ctx.stroke(p2)}else{ctx.fillStyle=c;ctx.fill(p2)}}
+      ctx.restore();continue}
+    const p=s.p;if(!p||p.length<2)continue;
+    ctx.globalCompositeOperation=s.e?'destination-out':'source-over';
+    ctx.strokeStyle=COLORS[s.c]||COLORS[0];ctx.lineWidth=(SIZES.includes(s.w)?s.w:6)*scale;ctx.lineCap='round';ctx.lineJoin='round';
+    ctx.beginPath();ctx.moveTo(p[0]*scale,p[1]*scale);
+    if(p.length===2)ctx.lineTo(p[0]*scale+.01,p[1]*scale);
+    for(let i=2;i<p.length;i+=2)ctx.lineTo(p[i]*scale,p[i+1]*scale);
+    ctx.stroke();
+  }
+  ctx.globalCompositeOperation='source-over';
+}
+function artURL(d){
+  if(!d.s||!d.s.length)return '';
+  if(artCache.has(d.id))return artCache.get(d.id);
+  const c=document.createElement('canvas');c.width=200;c.height=240;paint(c.getContext('2d'),d.s,1);
+  const u=c.toDataURL('image/png');artCache.set(d.id,u);return u;
+}
+function dollSVG(d,art){
+  const id='t'+(++gid);
+  const face=d.f===false?'':`<ellipse cx="25" cy="41" rx="5" ry="3.2" fill="#ff9fb6" opacity=".55"/><ellipse cx="55" cy="41" rx="5" ry="3.2" fill="#ff9fb6" opacity=".55"/><ellipse cx="32" cy="35" rx="2.4" ry="3" fill="#463a52"/><circle cx="32.8" cy="33.8" r=".9" fill="#fff"/><ellipse cx="48" cy="35" rx="2.4" ry="3" fill="#463a52"/><circle cx="48.8" cy="33.8" r=".9" fill="#fff"/><path d="M37 40.5Q40 43.5 43 40.5" stroke="#463a52" stroke-width="2.2" fill="none" stroke-linecap="round"/>`;
+  const a=art===undefined?artURL(d):art;
+  const body=`<defs><radialGradient id="${id}" cx=".36" cy=".3" r=".85"><stop offset="0" stop-color="#fff"/><stop offset=".55" stop-color="#fff"/><stop offset="1" stop-color="#e2dcec"/></radialGradient><clipPath id="${id}c"><path d="${SKIRT}"/><ellipse cx="40" cy="30" rx="27" ry="25"/></clipPath></defs>
+  <path d="${SKIRT}" fill="url(#${id})" stroke="#e2dcec"/><ellipse cx="40" cy="30" rx="27" ry="25" fill="url(#${id})" stroke="#e2dcec"/>
+  <ellipse cx="29" cy="17" rx="7" ry="4" fill="#fff" opacity=".75" transform="rotate(-28 29 17)"/>${face}
+  ${a?`<image href="${a}" x="0" y="0" width="80" height="96" preserveAspectRatio="none" clip-path="url(#${id}c)"/>`:''}
+  <path d="M27 50.5Q40 55.5 53 50.5" stroke="#d93a3a" stroke-width="2" fill="none" stroke-linecap="round"/>
+  <path d="M40 54C35 46 27 47 28.5 53.5C30 59 36.5 57.5 40 54ZM40 54C45 46 53 47 51.5 53.5C50 59 43.5 57.5 40 54Z" stroke="#d93a3a" stroke-width="2.2" fill="none" stroke-linejoin="round"/>
+  <path d="M40 54Q37.5 59 35.5 64.5M40 54Q43 59 45 64" stroke="#d93a3a" stroke-width="2" fill="none" stroke-linecap="round"/><circle cx="40" cy="54" r="2.4" fill="#d93a3a"/>`;
+  return `<svg viewBox="0 0 80 96" aria-hidden="true">${d.dir==='down'?`<g transform="rotate(180 40 48)">${body}</g>`:body}</svg>`;
+}
+
+/* ---- link payload ---- */
+const b64u=bytes=>{let s='';for(let i=0;i<bytes.length;i+=8192)s+=String.fromCharCode.apply(null,bytes.subarray(i,i+8192));return btoa(s).replace(/\+/g,'-').replace(/\//g,'_').replace(/=+$/,'')};
+const unb64u=s=>{s=s.replace(/-/g,'+').replace(/_/g,'/');while(s.length%4)s+='=';const b=atob(s),u=new Uint8Array(b.length);for(let i=0;i<b.length;i++)u[i]=b.charCodeAt(i);return u};
+async function pack(obj){
+  const bytes=new TextEncoder().encode(JSON.stringify(obj));
+  if('CompressionStream' in window){try{const buf=await new Response(new Blob([bytes]).stream().pipeThrough(new CompressionStream('deflate-raw'))).arrayBuffer();return 'z'+b64u(new Uint8Array(buf))}catch(e){}}
+  return 'j'+b64u(bytes);
+}
+async function unpack(str){
+  const kind=str[0],bytes=unb64u(str.slice(1));let text;
+  if(kind==='z'){const buf=await new Response(new Blob([bytes]).stream().pipeThrough(new DecompressionStream('deflate-raw'))).arrayBuffer();text=new TextDecoder().decode(buf)}
+  else if(kind==='j')text=new TextDecoder().decode(bytes);else throw 0;
+  return JSON.parse(text);
+}
+function clean(o){
+  if(!o||typeof o!=='object')return null;
+  const str=(v,n)=>typeof v==='string'?v.slice(0,n):'';
+  const d={id:str(o.i,24),from:str(o.n,12),to:str(o.t,12),msg:str(o.m,200),f:o.f!==false,at:Number(o.a)||Date.now(),s:[]};
+  if(!/^[a-z0-9]{6,24}$/.test(d.id)||!d.from||!d.msg)return null;
+  let pts=0;
+  if(Array.isArray(o.s))for(const s of o.s.slice(0,400)){
+    if(s&&s.x){d.s.push({x:1});continue}
+    if(s&&typeof s.k==='string'&&STAMPS[s.k]){d.s.push({k:s.k,sx:Math.max(0,Math.min(200,Math.round(+s.sx||0))),sy:Math.max(0,Math.min(240,Math.round(+s.sy||0)))});continue}
+    if(!s||!Array.isArray(s.p))continue;
+    const p=s.p.slice(0,2000).map(n=>Math.max(-20,Math.min(260,Math.round(Number(n)||0))));
+    pts+=p.length;if(pts>12000)break;
+    d.s.push({c:Math.max(0,Math.min(5,s.c|0)),w:SIZES.includes(s.w)?s.w:6,e:s.e?1:0,p});
+  }
+  return d;
+}
+
+/* ---- weather ---- */
+const WET=c=>(c>=51&&c<=67)||(c>=71&&c<=77)||(c>=80&&c<=86)||c>=95;
+function describe(c,cur){
+  const snow=(c>=71&&c<=77)||c===85||c===86||(cur&&cur.snowfall>0),rain=(c>=51&&c<=67)||(c>=80&&c<=82)||c>=95||(cur&&(cur.rain>0||cur.showers>0));
+  if(snow&&rain)return['진눈깨비','snow rain'];if(snow)return['눈','snow'];if(rain)return['비','rain'];
+  if(c===0)return['맑음',''];if(c<=2)return['구름 조금',''];if(c===3)return['흐림',''];if(c===45||c===48)return['안개',''];return['흐림',''];
+}
+async function fetchWx(){
+  if(!state.loc)return;
+  try{
+    const u=`https://api.open-meteo.com/v1/forecast?latitude=${state.loc.lat}&longitude=${state.loc.lon}&current=temperature_2m,precipitation,rain,showers,snowfall,weather_code,is_day&timezone=auto`;
+    const r=await fetch(u);if(!r.ok)throw 0;const j=await r.json(),c=j.current||{};
+    const code=Number(c.weather_code)||0,wet=WET(code)||Number(c.precipitation)>0;
+    const [label,kind]=describe(code,c);
+    wx={wet,label,kind:wet?(kind||'rain'):'',temp:Math.round(Number(c.temperature_2m)),day:c.is_day!==0};
+  }catch(e){if(!wx)toast('날씨를 불러오지 못했어요. 잠시 뒤 다시 확인할게요')}
+  settle();
+}
+function curWet(){return wx?wx.wet:null}
+
+/* ---- placing and opening ---- */
+function settle(){
+  const wet=curWet();let opened=0;
+  if(wet!==null){
+    for(const d of state.dolls){
+      if(!d.dir){d.dir=wet?'up':'down';continue}
+      if(!d.open&&((d.dir==='up'&&!wet)||(d.dir==='down'&&wet))){
+        d.open=true;
+        opened++;
+      }
+    }
+    save();
+  }
+  if(opened)toast(wet?`눈비가 와요! 맑은 날 걸린 인형 ${opened}개가 열렸어요`:`맑아졌어요! 눈비 오는 날 걸린 인형 ${opened}개가 열렸어요`);
+  render();
+}
+const isOpen=d=>!!d.open;
+
+function render(){
+  const wet=curWet();
+  document.body.dataset.w=wet===false?'dry':'wet';
+  document.body.dataset.k=wet===false?'':((wx&&wx.kind)||'snow rain');
+  if(wx&&!wx.day)document.body.dataset.night='';else delete document.body.dataset.night;
+  const place=state.loc?state.loc.name:'';
+  $('#who').textContent=place?`내 창문 · ${place}${wx?` · ${wx.label}${Number.isFinite(wx.temp)?' '+wx.temp+'°':''}`:''}`:'내 창문';
+  $('#status').textContent=wet===null?(state.loc?'날씨를 확인하는 중':'동네를 정해 주세요'):wet?'지금은 눈비 오는 날':'지금은 맑은 날';
+  $('#locLine').textContent=state.loc?`날씨 기준 동네: ${state.loc.name}`:'동네를 아직 정하지 않았어요.';
+  const ds=state.dolls,open=ds.filter(isOpen);
+  $('#nAll').textContent=ds.length;$('#nOpen').textContent=open.length;$('#nWait').textContent=ds.length-open.length;
+  const box=$('#dolls');
+  if(!ds.length)box.innerHTML=`<p class="empty">아직 받은 인형이 없어요<br>친구에게 먼저 보내 볼까요?</p>`;
+  else box.innerHTML=ds.map(d=>{
+    const o=isOpen(d),h=[...d.id].reduce((a,c)=>(a*31+c.charCodeAt(0))>>>0,0),isNew=!firstPaint&&!seen.has(d.id);
+    return `<button class="doll${o?' open':''}${isNew?' new':''}" data-id="${esc(d.id)}" style="animation-duration:${(3+h%15/10).toFixed(1)}s;animation-delay:-${h%30/10}s" aria-label="${esc(d.from)}의 인형, ${o?'열 수 있어요':'잠겨 있어요'}"><span class="str" style="height:${10+h%70}px"></span>${dollSVG({...d,dir:d.dir||'up'})}<span class="tag">${o?'열어보기':esc(d.from)}</span></button>`}).join('');
+  ds.forEach(d=>seen.add(d.id));firstPaint=false;
+}
+
+const josa=(w,a,b)=>{const c=String(w).charCodeAt(String(w).length-1);return w+((c>=0xac00&&c<=0xd7a3&&(c-0xac00)%28)?a:b)};
+const fmt=t=>{const d=new Date(t);return isNaN(d)?'':`${d.getMonth()+1}월 ${d.getDate()}일`};
+function readDoll(id){
+  const d=state.dolls.find(x=>x.id===id);if(!d)return;const b=$('#rBody');
+  const to=d.to?`${esc(d.to)}에게, `:'';
+  if(!isOpen(d)){
+    const why=!d.dir?'동네를 정하면 인형이 걸려요':d.dir==='down'?'눈이나 비가 오는 날 열어볼 수 있어요':'맑은 날 열어볼 수 있어요';
+    b.innerHTML=`<div class="big-doll">${dollSVG({...d,dir:d.dir||'up'})}</div><h2>${esc(d.from)}의 인형</h2><p class="meta">${why}</p><p class="meta">${esc(fmt(d.recv||d.at))}에 ${d.dir==='down'?'거꾸로 ':''}걸렸어요</p><div class="row"><button class="btn" data-close>기다릴게요</button></div>`;
+  }else{
+    b.innerHTML=`<div class="big-doll">${dollSVG({...d,dir:d.dir||'up'})}</div><h2>${esc(d.from)}의 인형이 열렸어요</h2><p class="meta">${to}${esc(fmt(d.at))}에 보낸 인형</p><p class="msg"></p><div class="row"><button class="ghost" data-close>닫기</button><button class="btn" id="reply">답장 보내기</button></div>`;
+    b.querySelector('.msg').textContent=d.msg;
+    b.querySelector('#reply').addEventListener('click',()=>{$('#dRead').close();openMake(d.from)});
+  }
+  $('#dRead').showModal();
+}
+
+/* ---- maker ---- */
+const pad=$('#pad'),ctx=pad.getContext('2d');
+let pen={c:0,w:6,e:false,k:''},strokes=[],cur=null;
+function redraw(){ctx.clearRect(0,0,pad.width,pad.height);paint(ctx,strokes,2)}
+function drawColors(){$('#colors').innerHTML=COLORS.map((c,i)=>`<button type="button" class="sw" data-c="${i}" aria-label="색" aria-pressed="${!pen.e&&!pen.k&&pen.c===i}" style="background:${c}"></button>`).join('');$('#stamps').innerHTML=Object.keys(STAMPS).map(k=>`<button type="button" class="st" data-k="${k}" aria-label="스티커 ${k}" aria-pressed="${pen.k===k}">${stampIcon(k)}</button>`).join('');$('#eraser').setAttribute('aria-pressed',pen.e)}
+function pos(e){const r=pad.getBoundingClientRect();return[Math.round((e.clientX-r.left)*200/r.width),Math.round((e.clientY-r.top)*240/r.height)]}
+pad.addEventListener('pointerdown',e=>{e.preventDefault();const p=pos(e);if(pen.k){if(strokes.filter(s=>s.k).length>=24){toast('스티커는 24개까지 붙일 수 있어요');return}strokes.push({k:pen.k,sx:p[0],sy:p[1]});redraw();return}pad.setPointerCapture(e.pointerId);cur={c:pen.c,w:pen.w,e:pen.e?1:0,p:[p[0],p[1]]};strokes.push(cur);redraw()});
+pad.addEventListener('pointermove',e=>{if(!cur)return;const p=pos(e),q=cur.p,lx=q[q.length-2],ly=q[q.length-1];if(Math.abs(p[0]-lx)+Math.abs(p[1]-ly)<2)return;q.push(p[0],p[1]);redraw()});
+['pointerup','pointercancel'].forEach(t=>pad.addEventListener(t,()=>{cur=null}));
+function drawPreview(){$('#mPrev').innerHTML=dollSVG({dir:'up',f:$('#defFace').checked},'')}
+function openMake(to){
+  strokes=[];redraw();pen.e=false;pen.k='';drawColors();drawPreview();
+  $('#mTo').value=to||'';$('#dMake').showModal();
+}
+async function makeLink(e){
+  e.preventDefault();
+  const from=$('#mFrom').value.trim(),msg=$('#mMsg').value.trim(),to=$('#mTo').value.trim();
+  if(!from||!msg)return;
+  const live=strokes.filter(s=>s.x||s.k||(s.p&&s.p.length));
+  const payload={i:(Date.now().toString(36)+Math.random().toString(36).slice(2,8)),n:from,t:to,m:msg,f:$('#defFace').checked,a:Date.now(),s:live};
+  const code=await pack(payload);
+  const url=location.origin+location.pathname+'#d='+code;
+  try{localStorage.setItem('teruteru.name',from)}catch(err){}
+  $('#dMake').close();$('#mMsg').value='';
+  const d=clean(payload);
+  $('#lDoll').innerHTML=dollSVG({...d,dir:'up'});
+  $('#lUrl').textContent=url;$('#dLink').dataset.url=url;$('#dLink').dataset.to=to;
+  $('#lShare').hidden=!navigator.share;
+  $('#dLink').showModal();
+}
+
+/* ---- receiving ---- */
+async function receive(){
+  const m=location.hash.match(/^#d=([A-Za-z0-9_-]+)$/);if(!m)return;
+  history.replaceState(null,'',location.pathname+location.search);
+  let d=null;try{d=clean(await unpack(m[1]))}catch(e){}
+  if(!d){toast('인형 링크를 읽지 못했어요');return}
+  if(state.dolls.some(x=>x.id===d.id)){toast('이미 창문에 걸려 있는 인형이에요');return}
+  d.recv=Date.now();state.dolls.push(d);save();
+  if(state.loc&&!wx)await fetchWx();else settle();
+  const b=$('#rBody');
+  b.innerHTML=`<div class="big-doll">${dollSVG({...d,dir:d.dir||'up'})}</div><h2>${esc(josa(d.from,'이','가'))} 테루테루보즈를 달아줬어요</h2><p class="meta">${d.dir?(d.dir==='down'?'지금은 맑은 날이라 거꾸로 걸었어요. 눈이나 비가 오는 날 열어볼 수 있어요.':'지금은 눈비 오는 날이라 그대로 걸었어요. 맑은 날 열어볼 수 있어요.'):'동네를 정하면 날씨에 맞춰 인형이 걸려요.'}</p><div class="row"><button class="btn" data-close>창문 보기</button></div>`;
+  $('#dRead').showModal();
+  if(!state.loc)$('#dRead').addEventListener('close',()=>openLoc(),{once:true});
+}
+
+/* ---- location ---- */
+function openLoc(){$('#cities').innerHTML=CITIES.map(([n],i)=>`<button type="button" data-i="${i}">${n}</button>`).join('');$('#dLoc').showModal()}
+function setLoc(name,lat,lon){state.loc={name,lat:+lat.toFixed(3),lon:+lon.toFixed(3)};save();$('#dLoc').close();wx=null;render();fetchWx()}
+$('#cities').addEventListener('click',e=>{const b=e.target.closest('[data-i]');if(b){const c=CITIES[+b.dataset.i];setLoc(c[0],c[1],c[2])}});
+$('#geo').addEventListener('click',()=>{if(!navigator.geolocation){toast('이 브라우저는 위치를 쓸 수 없어요');return}
+  navigator.geolocation.getCurrentPosition(p=>setLoc('현재 위치',p.coords.latitude,p.coords.longitude),()=>toast('위치를 가져오지 못했어요. 도시를 골라 주세요'),{timeout:10000,maximumAge:600000})});
+
+/* ---- wiring ---- */
+$('#make').addEventListener('click',()=>openMake(''));
+$('#mCancel').addEventListener('click',()=>$('#dMake').close());
+$('#fMake').addEventListener('submit',makeLink);
+$('#colors').addEventListener('click',e=>{const b=e.target.closest('[data-c]');if(b){pen.c=+b.dataset.c;pen.e=false;pen.k='';drawColors()}});
+$('#stamps').addEventListener('click',e=>{const b=e.target.closest('[data-k]');if(b){pen.k=pen.k===b.dataset.k?'':b.dataset.k;pen.e=false;drawColors()}});
+document.querySelectorAll('[data-size]').forEach(b=>b.addEventListener('click',()=>{pen.w=+b.dataset.size;document.querySelectorAll('[data-size]').forEach(x=>x.setAttribute('aria-pressed',x===b))}));
+$('#eraser').addEventListener('click',()=>{pen.e=!pen.e;pen.k='';drawColors()});
+$('#undo').addEventListener('click',()=>{strokes.pop();redraw()});
+$('#clear').addEventListener('click',()=>{if(strokes.length&&!strokes[strokes.length-1].x){strokes.push({x:1});redraw()}});
+$('#defFace').addEventListener('change',drawPreview);
+$('#lCopy').addEventListener('click',async()=>{try{await navigator.clipboard.writeText($('#dLink').dataset.url);toast('링크를 복사했어요')}catch(e){toast('링크를 길게 눌러 복사해 주세요')}});
+$('#lShare').addEventListener('click',async()=>{const to=$('#dLink').dataset.to;try{await navigator.share({title:'테루테루보즈를 달아줘',text:`${to?to+'에게 ':''}테루테루보즈를 달아줬어요. 날씨가 바뀌어야 열어볼 수 있어요.`,url:$('#dLink').dataset.url})}catch(e){}});
+$('#dolls').addEventListener('click',e=>{const b=e.target.closest('.doll');if(b)readDoll(b.dataset.id)});
+$('#changeLoc').addEventListener('click',openLoc);
+document.addEventListener('click',e=>{const c=e.target.closest('[data-close]');if(c)c.closest('dialog').close()});
+for(const dl of document.querySelectorAll('dialog'))dl.addEventListener('click',e=>{if(e.target===dl)dl.close()});
+window.addEventListener('hashchange',receive);
+
+(function sky(){
+  let h='';
+  for(let i=0;i<34;i++){const s=3+(i*3)%6;h+=`<span class="flake" style="left:${(i*37+5)%104}%;width:${s}px;height:${s}px;animation-duration:${(4+(i*13)%40/10).toFixed(1)}s;animation-delay:-${(i*17)%60/10}s"></span>`}
+  for(let i=0;i<18;i++)h+=`<span class="streak" style="left:${(i*53+11)%104}%;animation-duration:${(1.4+(i*7)%10/10).toFixed(1)}s;animation-delay:-${(i*11)%20/10}s"></span>`;
+  $('#sky').insertAdjacentHTML('beforeend',h);
+  const cs=['#ff6b6b','#ffd36b','#7fd3a8','#7fb6ff'],pts=[[24,18],[56,29],[90,33],[124,28],[158,19],[194,14],[230,17],[266,24]];
+  $('#bulbs').innerHTML=pts.map(([x,y],i)=>`<ellipse cx="${x}" cy="${y}" rx="4.5" ry="5" fill="${cs[i%4]}"/>`).join('');
+})();
+
+load();
+try{const n=localStorage.getItem('teruteru.name');if(n)$('#mFrom').value=n}catch(e){}
+render();
+receive().then(()=>{if(state.loc)fetchWx();else if(!location.hash&&!$('#dRead').open)setTimeout(()=>{if(!state.loc&&!document.querySelector('dialog[open]'))openLoc()},600)});
+setInterval(()=>{if(document.visibilityState==='visible')fetchWx()},15*60*1000);
+document.addEventListener('visibilitychange',()=>{if(document.visibilityState==='visible')fetchWx()});
+}
+</script>
+</body>
+</html>
