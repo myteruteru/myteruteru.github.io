@@ -831,7 +831,7 @@ $('#clear').addEventListener('click',()=>{if(strokes.length&&!strokes[strokes.le
 $('#defFace').addEventListener('change',drawPreview);
 $('#dolls').addEventListener('click',e=>{const b=e.target.closest('.doll');if(b)readDoll(b.dataset.id)});
 $('#doneGrid').addEventListener('click',e=>{const b=e.target.closest('.done-doll');if(b)readDoll(b.dataset.id)});
-const ARCHIVE_LIVE=false;
+const ARCHIVE_LIVE=true;
 $('#dRead').addEventListener('close',()=>{const id=toArchive;toArchive='';if(id&&ownerKey&&!rdSet.has(id)&&(ARCHIVE_LIVE||demo))setTimeout(()=>archive(id),250)});
 window.addEventListener('hashchange',loadWindow);
 
