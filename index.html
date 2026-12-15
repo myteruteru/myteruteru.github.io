@@ -508,9 +508,9 @@ function setActs(){
   const a=$('#acts'),c=$('#chips');
   if(win&&wid&&!ownerKey){
     a.innerHTML=`<button class="btn" id="aHang">이 창문에 인형 달기</button>`;
-    c.innerHTML=`<button class="chip" id="aMine">내 창문 가기</button><button class="chip" id="aGift">인형 만들어 보내기</button><button class="chip q" id="aHelp" aria-label="도움말">?</button>`;
+    c.innerHTML=`<button class="chip" id="aMine">내 창문 가기</button><button class="chip" id="aGift">테루테루보즈 보내기</button><button class="chip q" id="aHelp" aria-label="도움말">?</button>`;
   }else{
-    a.innerHTML=`<button class="btn" id="aGift">인형 만들어 보내기</button>`;
+    a.innerHTML=`<button class="btn" id="aGift">테루테루보즈 보내기</button>`;
     c.innerHTML=win?`<button class="chip" id="aShare">내 창문 공유</button><button class="chip" id="keyAgain">내 창문 링크 보관</button><button class="chip" id="townBtn">동네 · ${esc(win.town)}</button><button class="chip q" id="aHelp" aria-label="도움말">?</button>`:`<button class="chip q" id="aHelp" aria-label="도움말">?</button>`;
   }
 }
@@ -675,7 +675,7 @@ function openMake(mode,to){
   strokes=[];redraw();pen.e=false;pen.k='';drawColors();drawPreview();
   const gift=mode==='gift';
   $('#mToWrap').hidden=!gift;$('#mTo').value=to||'';
-  $('#mTitle').textContent=gift?'인형 만들어 보내기':'이 창문에 인형 달아주기';
+  $('#mTitle').textContent=gift?'테루테루보즈 보내기':'이 창문에 인형 달아주기';
   $('#mPrivacy').textContent=gift?'날씨가 바뀌어야 열려요':'창문 주인만 볼 수 있어요';
   $('#mOk').textContent=gift?'링크 만들기':'창문에 달기';
   $('#mRule').textContent=gift?'링크를 받은 사람이 열면, 그 사람 창문에 그날 날씨에 맞춰 걸려요.':(wx?(wx.wet?`지금 ${win.town}은 비나 눈이 오는 날이라, 맑은 날 열려요.`:`지금 ${win.town}은 맑은 날이라 거꾸로 달리고, 비나 눈이 오는 날 열려요.`):'');
