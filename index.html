@@ -128,7 +128,10 @@ dialog::backdrop{background:#2a1a1066;backdrop-filter:blur(4px);-webkit-backdrop
 .lead{margin:10px 0 0;font-size:16px;color:var(--soft)}
 .acts{flex-wrap:wrap}
 .acts .ghost{flex:0 0 auto}
-.acts .btn{white-space:nowrap;font-size:clamp(24px,7vw,30px)}
+.acts{flex-direction:column;align-items:stretch}
+.acts .btn{white-space:nowrap;font-size:30px}
+.acts .ghost{min-height:46px}
+.dlg .btn{white-space:nowrap;font-size:26px;padding:0 22px}
 .pick{font-size:13px;color:#e04f4f}
 .cities button[aria-pressed=true]{background:#4a3020;color:#fff;border-color:#4a3020}
 .keybox{margin-top:14px;padding:14px;border-radius:16px;background:#fff;border:1.5px solid #ead9c6}
@@ -172,9 +175,9 @@ dialog::backdrop{background:#2a1a1066;backdrop-filter:blur(4px);-webkit-backdrop
   </div>
   <div class="card rules">
     <h2>이렇게 열려요</h2>
-    <p><b>눈이나 비가 오는 날</b> 단 인형은 <b>맑은 날</b> 열려요.</p>
-    <p><b>맑은 날</b> 단 인형은 거꾸로 달리고, <b>눈이나 비가 오는 날</b> 열려요.</p>
-    <p class="fine">날씨는 창문 주인 동네의 실제 날씨로 확인해요. 흐리거나 안개가 껴도 눈비가 내리지 않으면 맑은 날로 쳐요. 메시지는 창문 주인만 열어볼 수 있어요.</p>
+    <p><b>비나 눈이 오는 날</b> 단 인형은 <b>맑은 날</b> 열려요.</p>
+    <p><b>맑은 날</b> 단 인형은 거꾸로 달리고, <b>비나 눈이 오는 날</b> 열려요.</p>
+    <p class="fine">인형을 만들어 링크로 보내면, 받은 사람이 링크를 연 날 그 사람 창문에 걸려요. 날씨는 창문 주인 동네의 실제 날씨로 확인해요. 흐리거나 안개가 껴도 비나 눈이 내리지 않으면 맑은 날로 쳐요. 메시지는 창문 주인만 열어볼 수 있어요.</p>
   </div>
 </section>
 <footer>날씨 정보: <a href="https://open-meteo.com/" rel="noopener">Open-Meteo</a></footer>
@@ -226,13 +229,24 @@ dialog::backdrop{background:#2a1a1066;backdrop-filter:blur(4px);-webkit-backdrop
     </div>
     <label class="check"><input type="checkbox" id="defFace" checked>기본 얼굴 넣기 (끄면 얼굴을 직접 그려요)</label>
   </div>
-  <label for="mFrom">보내는 사람</label>
-  <input type="text" id="mFrom" maxlength="12" required placeholder="내 이름이나 별명">
-  <label for="mMsg">메시지 <span class="pick">창문 주인만 볼 수 있어요</span></label>
+  <div class="two">
+    <div id="mToWrap"><label for="mTo">받는 사람</label><input type="text" id="mTo" maxlength="12" placeholder="받는 사람 이름"></div>
+    <div><label for="mFrom">보내는 사람</label><input type="text" id="mFrom" maxlength="12" required placeholder="내 이름이나 별명"></div>
+  </div>
+  <label for="mMsg">메시지 <span class="pick" id="mPrivacy">창문 주인만 볼 수 있어요</span></label>
   <textarea id="mMsg" maxlength="200" required placeholder="날씨가 바뀌면 열리는 메시지"></textarea>
   <p class="rule" id="mRule"></p>
   <div class="row"><button type="button" class="ghost" data-close>취소</button><button class="btn" id="mOk">창문에 달기</button></div>
 </form></dialog>
+
+<dialog id="dLink"><div class="dlg">
+  <h2>인형 링크가 생겼어요</h2>
+  <p class="rule">이 링크를 받은 사람이 열면, 그 사람 창문에 인형이 걸려요. 비나 눈 오는 날 걸리면 맑은 날, 맑은 날 걸리면 비나 눈 오는 날 열려요.</p>
+  <div class="big-doll" id="lDoll"></div>
+  <div class="linkbox" id="lUrl"></div>
+  <div class="row"><button type="button" class="ghost" id="lCopy">링크 복사</button><button type="button" class="btn" id="lShare">보내기</button></div>
+  <div class="row" style="margin-top:8px"><button type="button" class="linkish" data-close>닫기</button></div>
+</div></dialog>
 
 <dialog id="dRead"><div class="dlg" id="rBody"></div></dialog>
 <div id="toast" role="status"></div>
@@ -267,6 +281,17 @@ function toast(t){const el=$('#toast');el.textContent=t;el.classList.add('on');c
 const rid=(n=16)=>{const a='abcdefghijkmnpqrstuvwxyzABCDEFGHJKLMNPQRSTUVWXYZ23456789',b=crypto.getRandomValues(new Uint8Array(n));return[...b].map(x=>a[x%a.length]).join('')};
 const b64u=bytes=>{let s='';for(let i=0;i<bytes.length;i+=8192)s+=String.fromCharCode.apply(null,bytes.subarray(i,i+8192));return btoa(s).replace(/\+/g,'-').replace(/\//g,'_').replace(/=+$/,'')};
 const unb64u=s=>{s=s.replace(/-/g,'+').replace(/_/g,'/');while(s.length%4)s+='=';const b=atob(s),u=new Uint8Array(b.length);for(let i=0;i<b.length;i++)u[i]=b.charCodeAt(i);return u};
+async function pack(obj){
+  const bytes=new TextEncoder().encode(JSON.stringify(obj));
+  if('CompressionStream' in window){try{const buf=await new Response(new Blob([bytes]).stream().pipeThrough(new CompressionStream('deflate-raw'))).arrayBuffer();return 'z'+b64u(new Uint8Array(buf))}catch(e){}}
+  return 'j'+b64u(bytes);
+}
+async function unpack(str){
+  const kind=str[0],bytes=unb64u(str.slice(1));let text;
+  if(kind==='z'){const buf=await new Response(new Blob([bytes]).stream().pipeThrough(new DecompressionStream('deflate-raw'))).arrayBuffer();text=new TextDecoder().decode(buf)}
+  else if(kind==='j')text=new TextDecoder().decode(bytes);else throw 0;
+  return JSON.parse(text);
+}
 function mine(){try{const v=JSON.parse(localStorage.getItem(MINE)||'[]');return Array.isArray(v)?v:[]}catch(e){return[]}}
 function remember(w,k,name){try{const m=mine().filter(x=>x.w!==w);m.unshift({w,k,name});localStorage.setItem(MINE,JSON.stringify(m.slice(0,5)))}catch(e){}}
 
@@ -388,17 +413,17 @@ function settle(announce){
     const hit=wx.hours.some(h=>h.t>=d.at&&h.wet===want)||wx.wet===want;
     if(hit){openSet.add(d.id);n++}
   }
-  if(announce&&n&&!firstPaint)toast(wx.wet?`눈비가 와요! 맑은 날 단 인형 ${n}개가 열렸어요`:`맑아졌어요! 눈비 오는 날 단 인형 ${n}개가 열렸어요`);
+  if(announce&&n&&!firstPaint)toast(wx.wet?`비나 눈이 와요! 맑은 날 단 인형 ${n}개가 열렸어요`:`맑아졌어요! 비나 눈 오는 날 단 인형 ${n}개가 열렸어요`);
   render();
 }
 const isOpen=d=>openSet.has(d.id);
 
 /* ---- view ---- */
 function setActs(){
-  const a=$('#acts');
-  if(!win){a.innerHTML=`<button class="btn" id="aNew">내 창문 만들기</button>`+(mine().length?`<button class="ghost" id="aMine">내 창문 가기</button>`:'');return}
-  if(ownerKey)a.innerHTML=`<button class="btn" id="aShare">친구에게 링크 보내기</button>`;
-  else a.innerHTML=`<button class="btn" id="aHang">인형 달아주기</button>`+(mine().length?`<button class="ghost" id="aMine">내 창문 가기</button>`:`<button class="ghost" id="aNew">나도 창문 만들기</button>`);
+  const a=$('#acts'),m=mine().length;
+  if(!win||!wid)a.innerHTML=`<button class="btn" id="aGift">인형 만들어 보내기</button>`+(m?`<button class="ghost" id="aMine">내 창문 가기</button>`:`<button class="ghost" id="aNew">내 창문 만들기</button>`);
+  else if(ownerKey)a.innerHTML=`<button class="btn" id="aGift">인형 만들어 보내기</button><button class="ghost" id="aShare">내 창문 공유하기</button>`;
+  else a.innerHTML=`<button class="btn" id="aHang">이 창문에 인형 달기</button>`+(m?`<button class="ghost" id="aMine">내 창문 가기</button>`:`<button class="ghost" id="aNew">내 창문 만들기</button>`);
 }
 function render(){
   const wet=wx?wx.wet:true;
@@ -411,7 +436,7 @@ function render(){
     $('#title').innerHTML=`${esc(win.name)}에게<br>테루테루보즈를`;
     $('#lead').textContent=ownerKey?'친구들이 달아준 인형이에요. 날씨가 바뀌면 하나씩 열어볼 수 있어요.':`${win.name}의 창문에 인형을 달아주세요. 날씨가 바뀌어야 ${win.name}만 열어볼 수 있어요.`;
     $('#statCard').hidden=false;$('#ownerNote').hidden=!ownerKey;
-    $('#status').textContent=!wx?'날씨를 확인하는 중':wx.wet?`지금 ${win.town}은 눈비 오는 날`:`지금 ${win.town}은 맑은 날`;
+    $('#status').textContent=!wx?'날씨를 확인하는 중':wx.wet?`지금 ${win.town}은 비나 눈 오는 날`:`지금 ${win.town}은 맑은 날`;
     const open=dolls.filter(isOpen);
     $('#nAll').textContent=dolls.length;$('#nOpen').textContent=open.length;$('#nWait').textContent=dolls.length-open.length;
   }
@@ -437,13 +462,14 @@ async function readDoll(id){
   if(!d)return;
   const big=`<div class="big-doll">${dollSVG(d)}</div>`,o=isOpen(d);
   if(!ownerKey){
-    b.innerHTML=`${big}<h2>${esc(josa(d.from,'이','가'))} 단 인형</h2><p class="meta">${esc(fmt(d.at))}에 ${d.dir==='down'?'맑은 날 거꾸로':'눈비 오는 날'} 달았어요.</p><p class="meta">메시지는 ${esc(win.name)}만 열어볼 수 있어요.</p><div class="row"><button class="btn" data-close>닫기</button></div>`;
+    b.innerHTML=`${big}<h2>${esc(josa(d.from,'이','가'))} 단 인형</h2><p class="meta">${esc(fmt(d.at))}에 ${d.dir==='down'?'맑은 날 거꾸로':'비나 눈 오는 날'} 달았어요.</p><p class="meta">메시지는 ${esc(win.name)}만 열어볼 수 있어요.</p><div class="row"><button class="btn" data-close>닫기</button></div>`;
   }else if(!o){
-    b.innerHTML=`${big}<h2>${esc(d.from)}의 인형</h2><p class="meta">${d.dir==='down'?'눈이나 비가 오는 날 열어볼 수 있어요':'맑은 날 열어볼 수 있어요'}</p><p class="meta">${esc(fmt(d.at))}에 ${d.dir==='down'?'거꾸로 ':''}달렸어요</p><div class="row"><button class="btn" data-close>기다릴게요</button></div>`;
+    b.innerHTML=`${big}<h2>${esc(d.from)}의 인형</h2><p class="meta">${d.dir==='down'?'비나 눈이 오는 날 열어볼 수 있어요':'맑은 날 열어볼 수 있어요'}</p><p class="meta">${esc(fmt(d.at))}에 ${d.dir==='down'?'거꾸로 ':''}달렸어요</p><div class="row"><button class="btn" data-close>기다릴게요</button></div>`;
   }else{
     let msg='메시지를 열지 못했어요. 내 창문 링크로 다시 열어 주세요.';
     try{msg=(await unseal(d.box)).m||''}catch(e){}
-    b.innerHTML=`${big}<h2>${esc(d.from)}의 인형이 열렸어요</h2><p class="meta">${esc(fmt(d.at))}에 ${d.dir==='down'?'맑은 날 거꾸로':'눈비 오는 날'} 달았던 인형</p><p class="msg"></p><div class="row"><button class="btn" data-close>닫기</button></div>`;
+    b.innerHTML=`${big}<h2>${esc(d.from)}의 인형이 열렸어요</h2><p class="meta">${esc(fmt(d.at))}에 ${d.dir==='down'?'맑은 날 거꾸로':'비나 눈 오는 날'} 달았던 인형</p><p class="msg"></p><div class="row"><button class="ghost" data-close>닫기</button><button class="btn" id="rReply">답장 보내기</button></div>`;
+    b.querySelector('#rReply').addEventListener('click',()=>{$('#dRead').close();openMake('gift',d.from)});
     b.querySelector('.msg').textContent=msg;
   }
   $('#dRead').showModal();
@@ -451,6 +477,7 @@ async function readDoll(id){
 
 /* ---- loading a window ---- */
 async function loadWindow(){
+  if(/^#g=/.test(location.hash)){await receiveGift();return}
   const m=location.hash.match(/^#w=([A-Za-z0-9]{10,24})(?:&k=([A-Za-z0-9_-]{40,48}))?$/);
   if(!m){win=null;wid='';ownerKey='';priv=null;dolls=[];render();return}
   wid=m[1];ownerKey=m[2]||'';priv=null;dolls=[];openSet=new Set();wx=null;firstPaint=true;seen=new Set();
@@ -468,6 +495,39 @@ async function loadDolls(){
     dolls=list.filter(d=>typeof d.from==='string'&&d.from&&(d.dir==='up'||d.dir==='down')&&typeof d.box==='string').map(d=>({id:d.id,from:d.from.slice(0,12),dir:d.dir,f:d.f!==false,at:Number(d.at)||0,box:d.box,s:cleanStrokes(d.art)})).sort((a,b)=>a.at-b.at);
   }catch(e){toast('인형을 불러오지 못했어요')}
   settle(false);
+}
+
+/* ---- receiving a doll by link ---- */
+let pendingGift=null;
+async function receiveGift(){
+  const m=location.hash.match(/^#g=([A-Za-z0-9_-]+)$/);
+  win=null;wid='';ownerKey='';priv=null;dolls=[];render();
+  if(!m){toast('인형 링크를 읽지 못했어요');return}
+  let o=null;try{o=await unpack(m[1])}catch(e){}
+  const str=(v,n)=>typeof v==='string'?v.slice(0,n):'';
+  const g=o&&{id:str(o.i,24),from:str(o.n,12),to:str(o.t,12),msg:str(o.m,200),f:o.f!==false,s:cleanStrokes(JSON.stringify(o.s||[]))};
+  if(!g||!/^[A-Za-z0-9]{10,24}$/.test(g.id)||!g.from||!g.msg){toast('인형 링크를 읽지 못했어요');history.replaceState(null,'',location.pathname);return}
+  pendingGift=g;
+  const my=mine()[0];
+  $('#rBody').innerHTML=`<div class="big-doll">${dollSVG({...g,dir:'up'})}</div><h2>${esc(josa(g.from,'이','가'))} 테루테루보즈를 보냈어요</h2><p class="meta">${g.to?esc(g.to)+'에게 온 인형이에요. ':''}창문에 걸어 두면 날씨가 바뀔 때 열어볼 수 있어요.</p><div class="row">${my?`<button class="btn" id="gHang">내 창문에 걸기</button>`:`<button class="btn" id="gNew">내 창문 만들고 걸기</button>`}</div>`;
+  $('#dRead').showModal();
+  const gh=$('#gHang'),gn=$('#gNew');
+  if(gh)gh.addEventListener('click',()=>hangGift(my.w,my.k));
+  if(gn)gn.addEventListener('click',()=>{$('#dRead').close();openNew()});
+}
+async function hangGift(w,k){
+  const g=pendingGift;if(!g)return;
+  const btn=$('#gHang');if(btn)btn.disabled=true;
+  try{
+    const target=await fsGet('windows/'+w);if(!target)throw 0;
+    const now=await currentWx(target.lat,target.lon,0);
+    const box=await seal(target.pub,{m:g.msg});
+    try{await fsCreate(`windows/${w}/dolls`,g.id,{from:g.from,art:JSON.stringify(g.s),f:g.f,dir:now.wet?'up':'down',box,at:Date.now()})}
+    catch(err){if(!/409/.test(String(err&&err.message)))throw err}
+    pendingGift=null;if($('#dRead').open)$('#dRead').close();
+    location.hash=`w=${w}&k=${k}`;
+    setTimeout(()=>toast(now.wet?'내 창문에 걸었어요. 맑은 날 열려요':'맑은 날이라 거꾸로 걸었어요. 비나 눈이 오는 날 열려요'),600);
+  }catch(err){toast('인형을 걸지 못했어요. 잠시 뒤 다시 해 주세요');if(btn)btn.disabled=false}
 }
 
 /* ---- create window ---- */
@@ -491,8 +551,8 @@ async function createWindow(e){
     try{localStorage.setItem(NAMEKEY,name)}catch(err){}
     remember(id,k.d,name);
     $('#dNew').close();
-    location.hash=`w=${id}&k=${k.d}`;
-    setTimeout(showKeys,400);
+    if(pendingGift){await hangGift(id,k.d);setTimeout(showKeys,900)}
+    else{location.hash=`w=${id}&k=${k.d}`;setTimeout(showKeys,400)}
   }catch(err){toast('창문을 만들지 못했어요. 잠시 뒤 다시 해 주세요')}
   $('#nOk').disabled=false;
 }
@@ -500,7 +560,7 @@ const shareURL=()=>`${location.origin}${location.pathname}#w=${wid}`;
 const ownerURL=()=>`${location.origin}${location.pathname}#w=${wid}&k=${ownerKey}`;
 function showKeys(){$('#kShare').textContent=shareURL();$('#kOwner').textContent=ownerURL();$('#kShareSend').hidden=!navigator.share;$('#dKeys').showModal()}
 async function copy(t,ok){try{await navigator.clipboard.writeText(t);toast(ok)}catch(e){toast('링크를 길게 눌러 복사해 주세요')}}
-async function share(){const u=shareURL();if(navigator.share){try{await navigator.share({title:'부탁해 테루테루보즈',text:`${win.name}의 창문에 테루테루보즈를 달아줘! 날씨가 바뀌어야 열어볼 수 있어요.`,url:u});return}catch(e){if(e&&e.name==='AbortError')return}}copy(u,'친구에게 보낼 링크를 복사했어요')}
+async function share(){/* share window link */const u=shareURL();if(navigator.share){try{await navigator.share({title:'부탁해 테루테루보즈',text:`${win.name}의 창문에 테루테루보즈를 달아줘! 날씨가 바뀌어야 열어볼 수 있어요.`,url:u});return}catch(e){if(e&&e.name==='AbortError')return}}copy(u,'친구에게 보낼 링크를 복사했어요')}
 
 /* ---- maker ---- */
 const pad=$('#pad'),ctx=pad.getContext('2d');
@@ -512,17 +572,33 @@ pad.addEventListener('pointerdown',e=>{e.preventDefault();const p=pos(e);if(pen.
 pad.addEventListener('pointermove',e=>{if(!cur)return;const p=pos(e),q=cur.p,lx=q[q.length-2],ly=q[q.length-1];if(Math.abs(p[0]-lx)+Math.abs(p[1]-ly)<2)return;q.push(p[0],p[1]);redraw()});
 ['pointerup','pointercancel'].forEach(t=>pad.addEventListener(t,()=>{cur=null}));
 function drawPreview(){$('#mPrev').innerHTML=dollSVG({dir:'up',f:$('#defFace').checked},'')}
-function openMake(){
+let makeMode='hang';
+function openMake(mode,to){
+  makeMode=mode;
   strokes=[];redraw();pen.e=false;pen.k='';drawColors();drawPreview();
-  $('#mTitle').textContent=`${win.name}에게 인형 달아주기`;
-  $('#mRule').textContent=wx?(wx.wet?`지금 ${win.town}은 눈비 오는 날이라, 맑은 날 열려요.`:`지금 ${win.town}은 맑은 날이라 거꾸로 달리고, 눈비 오는 날 열려요.`):'';
+  const gift=mode==='gift';
+  $('#mToWrap').hidden=!gift;$('#mTo').value=to||'';
+  $('#mTitle').textContent=gift?'인형 만들어 보내기':`${win.name}에게 인형 달아주기`;
+  $('#mPrivacy').textContent=gift?'날씨가 바뀌어야 열려요':'창문 주인만 볼 수 있어요';
+  $('#mOk').textContent=gift?'링크 만들기':'창문에 달기';
+  $('#mRule').textContent=gift?'링크를 받은 사람이 열면, 그 사람 창문에 그날 날씨에 맞춰 걸려요.':(wx?(wx.wet?`지금 ${win.town}은 비나 눈이 오는 날이라, 맑은 날 열려요.`:`지금 ${win.town}은 맑은 날이라 거꾸로 달리고, 비나 눈이 오는 날 열려요.`):'');
   try{const n=localStorage.getItem(NAMEKEY);if(n&&!$('#mFrom').value)$('#mFrom').value=n}catch(e){}
-  $('#dMake').showModal();
+  $('#dMake').showModal();$('#dMake').scrollTop=0;
 }
 async function hang(e){
   e.preventDefault();
   const from=$('#mFrom').value.trim(),msg=$('#mMsg').value.trim();
   if(!from||!msg)return;
+  if(makeMode==='gift'){
+    const live=strokes.filter(s=>s.x||s.k||(s.p&&s.p.length));
+    const payload={i:rid(16),n:from,t:$('#mTo').value.trim().slice(0,12),m:msg,f:$('#defFace').checked,a:Date.now(),s:live};
+    const url=`${location.origin}${location.pathname}#g=${await pack(payload)}`;
+    try{localStorage.setItem(NAMEKEY,from)}catch(err){}
+    $('#dMake').close();$('#mMsg').value='';
+    $('#lDoll').innerHTML=dollSVG({id:payload.i,dir:'up',f:payload.f,s:cleanStrokes(JSON.stringify(live))});
+    $('#lUrl').textContent=url;$('#dLink').dataset.url=url;$('#dLink').dataset.to=payload.t;$('#lShare').hidden=!navigator.share;
+    $('#dLink').showModal();return;
+  }
   $('#mOk').disabled=true;
   try{
     let now;try{now=await currentWx(win.lat,win.lon,0)}catch(err){toast('날씨를 확인하지 못해서 인형을 달 수 없어요. 잠시 뒤 다시 해 주세요');$('#mOk').disabled=false;return}
@@ -532,7 +608,7 @@ async function hang(e){
     await fsCreate(`windows/${wid}/dolls`,id,{from,art:JSON.stringify(live),f:$('#defFace').checked,dir,box,at:Date.now()});
     try{localStorage.setItem(NAMEKEY,from)}catch(err){}
     $('#dMake').close();$('#mMsg').value='';
-    toast(dir==='up'?'인형을 달았어요. 맑은 날 열려요':'인형을 거꾸로 달았어요. 눈비 오는 날 열려요');
+    toast(dir==='up'?'인형을 달았어요. 맑은 날 열려요':'인형을 거꾸로 달았어요. 비나 눈 오는 날 열려요');
     await loadDolls();
   }catch(err){toast('인형을 달지 못했어요. 잠시 뒤 다시 해 주세요')}
   $('#mOk').disabled=false;
@@ -544,7 +620,8 @@ document.addEventListener('click',e=>{
   if(t.matches('[data-close]')){t.closest('dialog').close();return}
   if(t.id==='aNew')openNew();
   else if(t.id==='aMine'){const m=mine()[0];if(m)location.hash=`w=${m.w}&k=${m.k}`}
-  else if(t.id==='aHang')openMake();
+  else if(t.id==='aHang')openMake('hang');
+  else if(t.id==='aGift')openMake('gift');
   else if(t.id==='aShare')share();
   else if(t.id==='keyAgain')showKeys();
 });
@@ -564,6 +641,8 @@ $('#geo').addEventListener('click',()=>{
 });
 $('#kShareCopy').addEventListener('click',()=>copy(shareURL(),'친구에게 보낼 링크를 복사했어요'));
 $('#kShareSend').addEventListener('click',share);
+$('#lCopy').addEventListener('click',()=>copy($('#dLink').dataset.url,'링크를 복사했어요. 보내고 싶은 사람에게 붙여 넣으세요'));
+$('#lShare').addEventListener('click',async()=>{const to=$('#dLink').dataset.to;try{await navigator.share({title:'부탁해 테루테루보즈',text:`${to?to+'에게 ':''}테루테루보즈를 보냈어요. 날씨가 바뀌어야 열어볼 수 있어요.`,url:$('#dLink').dataset.url})}catch(e){}});
 $('#kOwnerCopy').addEventListener('click',()=>copy(ownerURL(),'내 창문 링크를 복사했어요. 꼭 저장해 두세요'));
 $('#colors').addEventListener('click',e=>{const b=e.target.closest('[data-c]');if(b){pen.c=+b.dataset.c;pen.e=false;pen.k='';drawColors()}});
 $('#stamps').addEventListener('click',e=>{const b=e.target.closest('[data-k]');if(b){pen.k=pen.k===b.dataset.k?'':b.dataset.k;pen.e=false;drawColors()}});
