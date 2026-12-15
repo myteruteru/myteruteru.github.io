@@ -6,16 +6,16 @@
 <title>부탁해 테루테루보즈</title>
 <meta name="description" content="친구 창문에 테루테루보즈를 달아주세요. 눈비 오는 날 단 인형은 맑은 날, 맑은 날 단 인형은 눈비 오는 날 열어볼 수 있어요.">
 <meta property="og:title" content="부탁해 테루테루보즈">
-<meta property="og:description" content="비 오는 날 달아주면, 날이 개야 열어볼 수 있는 메시지. 내 창문에 인형을 달아줘!">
+<meta property="og:description" content="비 오는 날 달아주면, 날이 개야 열어볼 수 있는 메시지. 친구 창문에 테루테루보즈를 달아 보세요.">
 <meta property="og:type" content="website">
 <meta property="og:site_name" content="부탁해 테루테루보즈">
-<meta property="og:url" content="https://myteruteru.github.io/">
+<meta property="og:url" content="https://myteruteru.github.io/?p=2">
 <meta property="og:image" content="https://myteruteru.github.io/og-v2.png">
 <meta property="og:image:width" content="1200">
 <meta property="og:image:height" content="630">
 <meta name="twitter:card" content="summary_large_image">
 <meta name="twitter:title" content="부탁해 테루테루보즈">
-<meta name="twitter:description" content="비 오는 날 달아주면, 날이 개야 열어볼 수 있는 메시지. 내 창문에 인형을 달아줘!">
+<meta name="twitter:description" content="비 오는 날 달아주면, 날이 개야 열어볼 수 있는 메시지. 친구 창문에 테루테루보즈를 달아 보세요.">
 <meta name="twitter:image" content="https://myteruteru.github.io/og-v2.png">
 <meta name="theme-color" content="#f8efe4">
 <link rel="icon" href="data:image/svg+xml,%3Csvg xmlns='http://www.w3.org/2000/svg' viewBox='0 0 80 96'%3E%3Cpath d='M27 50C18 60 12 72 10 84Q17 92 25 86Q32 93 40 87Q48 93 55 86Q63 92 70 84C68 72 62 60 53 50Z' fill='%23fff' stroke='%23c9c0d8' stroke-width='3'/%3E%3Cellipse cx='40' cy='30' rx='27' ry='25' fill='%23fff' stroke='%23c9c0d8' stroke-width='3'/%3E%3Cpath d='M27 51Q40 56 53 51' stroke='%23d93a3a' stroke-width='4' fill='none'/%3E%3C/svg%3E">
@@ -170,9 +170,9 @@ body[data-night] .glass{background:linear-gradient(180deg,#26345e 0%,#3e4c7c 60%
 .head #count{margin:2px 0 0;font-size:12px;color:#4a5f85;min-height:16px}
 body[data-night] .head #who,body[data-night] .head #count{color:#dfe6ff}
 .glass .lights{top:92px}
-.glass .rod{left:0;right:0;top:144px}
+.glass .rod{left:0;right:0;top:118px}
 .glass .rod::before,.glass .rod::after{display:none}
-.glass #dolls{top:148px;left:4px;right:4px}
+.glass #dolls{top:122px;left:4px;right:4px}
 .glass .empty{margin-top:90px}
 .sill{position:absolute!important;left:0;right:0;bottom:var(--panel);height:24px;margin:0!important;border-radius:0!important;background:#c08a5f;box-shadow:0 8px 14px rgba(70,40,20,.3)}
 .panel{position:absolute;left:0;right:0;bottom:0;height:var(--panel);background:#f3e4d2;padding:14px 16px calc(14px + env(safe-area-inset-bottom));box-sizing:border-box;display:flex;flex-direction:column;gap:10px}
@@ -183,7 +183,17 @@ body[data-night] .head #who,body[data-night] .head #count{color:#dfe6ff}
 .chip.q{width:38px;padding:0;font-weight:700}
 .rules p{margin:8px 0}
 .rules b{color:#e04f4f}
-@media(min-width:700px){.glass{left:calc(50% - 340px);right:calc(50% - 340px)}.app{background:#a8754d}}
+
+/* sun peeking from the top-right corner */
+.glass .sun{right:-46px!important;left:auto!important;top:-46px!important;width:150px!important;height:150px!important;margin:0!important}
+/* desktop: one tall window in the middle of a wall */
+@media(min-width:620px){
+  body{background:linear-gradient(180deg,#f3e6d6,#e9d6c0)!important}
+  .app{left:50%;right:auto;width:520px;transform:translateX(-50%);top:24px;bottom:24px;border-radius:14px;box-shadow:0 30px 60px rgba(90,60,30,.25)}
+  .glass{left:16px!important;right:16px!important}
+  .panel{border-radius:0 0 14px 14px}
+}
+#toast{pointer-events:none}
 </style>
 </head>
 <body data-w="wet" data-k="snow rain">
@@ -198,7 +208,6 @@ body[data-night] .head #who,body[data-night] .head #count{color:#dfe6ff}
       <h1>부탁해 테루테루보즈</h1>
       <p id="count"></p>
     </div>
-    <svg class="lights" viewBox="0 0 300 60" preserveAspectRatio="none" aria-hidden="true"><path d="M0 8Q75 44 150 20T300 30" stroke="#3d5a3a" stroke-width="1.5" fill="none" vector-effect="non-scaling-stroke"/><g id="bulbs"></g></svg>
     <div class="rod"></div>
     <div id="dolls"></div>
     <div class="edge"></div>
@@ -607,8 +616,9 @@ function showSave(first){
   $('#dSave').showModal();
 }
 const markSaved=()=>{try{localStorage.setItem('bt.saved','1')}catch(e){}};
-const shareURL=()=>`${location.origin}${location.pathname}#w=${wid}`;
-const ownerURL=()=>`${location.origin}${location.pathname}#w=${wid}&k=${ownerKey}`;
+const BASE=()=>`${location.origin}${location.pathname}?p=2`;
+const shareURL=()=>`${BASE()}#w=${wid}`;
+const ownerURL=()=>`${BASE()}#w=${wid}&k=${ownerKey}`;
 function showKeys(){$('#kShare').textContent=shareURL();$('#kOwner').textContent=ownerURL();$('#kShareSend').hidden=!navigator.share;$('#dKeys').showModal()}
 async function copy(t,ok,btn,box){
   let done=false;
@@ -621,7 +631,7 @@ async function copy(t,ok,btn,box){
   if(!done&&box){const r=document.createRange();r.selectNodeContents(box);const sel=getSelection();sel.removeAllRanges();sel.addRange(r)}
   toast(done?ok:'이 브라우저에서는 자동 복사가 막혀 있어요. 위 링크를 길게 눌러 복사해 주세요');
 }
-async function share(){/* share window link */const u=shareURL();if(navigator.share){try{await navigator.share({title:'부탁해 테루테루보즈',text:'내 창문에 테루테루보즈를 달아줘! 날씨가 바뀌어야 열어볼 수 있어요.',url:u});return}catch(e){if(e&&e.name==='AbortError')return}}showKeys()}
+async function share(){/* share window link */const u=shareURL();if(navigator.share){try{await navigator.share({title:'부탁해 테루테루보즈',text:'부탁해 테루테루보즈 · 내 창문에 인형을 달아주세요. 날씨가 바뀌어야 열어볼 수 있어요.',url:u});return}catch(e){if(e&&e.name==='AbortError')return}}showKeys()}
 
 /* ---- maker ---- */
 const pad=$('#pad'),ctx=pad.getContext('2d');
@@ -653,7 +663,7 @@ async function hang(e){
   if(makeMode==='gift'){
     const live=strokes.filter(s=>s.x||s.k||(s.p&&s.p.length));
     const payload={i:rid(16),n:from,t:$('#mTo').value.trim().slice(0,12),m:msg,f:$('#defFace').checked,a:Date.now(),s:live};
-    const url=`${location.origin}${location.pathname}#g=${await pack(payload)}`;
+    const url=`${BASE()}#g=${await pack(payload)}`;
     try{localStorage.setItem(NAMEKEY,from)}catch(err){}
     $('#dMake').close();$('#mMsg').value='';
     $('#lDoll').innerHTML=dollSVG({id:payload.i,dir:'up',f:payload.f,s:cleanStrokes(JSON.stringify(live))});
@@ -723,8 +733,6 @@ window.addEventListener('hashchange',loadWindow);
   for(let i=0;i<34;i++){const s=3+(i*3)%6;h+=`<span class="flake" style="left:${(i*37+5)%104}%;width:${s}px;height:${s}px;animation-duration:${(4+(i*13)%40/10).toFixed(1)}s;animation-delay:-${(i*17)%60/10}s"></span>`}
   for(let i=0;i<18;i++)h+=`<span class="streak" style="left:${(i*53+11)%104}%;animation-duration:${(1.4+(i*7)%10/10).toFixed(1)}s;animation-delay:-${(i*11)%20/10}s"></span>`;
   $('#sky').insertAdjacentHTML('beforeend',h);
-  const cs=['#ff6b6b','#ffd36b','#7fd3a8','#7fb6ff'],pts=[[24,18],[56,29],[90,33],[124,28],[158,19],[194,14],[230,17],[266,24]];
-  $('#bulbs').innerHTML=pts.map(([x,y],i)=>`<ellipse cx="${x}" cy="${y}" rx="4.5" ry="5" fill="${cs[i%4]}"/>`).join('');
 })();
 
 (async()=>{
